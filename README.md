@@ -115,6 +115,43 @@ supabase/
 └── migrations/       # Database migrations
 ```
 
+## Troubleshooting
+
+### Account Not Found Error
+
+If you see "Account Not Found" or "Profile Not Found" after signup:
+
+1. **Verify Database Migrations**: Make sure all migrations have been applied to your Supabase database
+   - Go to your Supabase Dashboard > SQL Editor
+   - Check that all tables exist: `profiles`, `accounts`, `securities`, `holdings`, `transactions`
+
+2. **Check the Trigger Function**: Verify the `handle_new_user()` trigger is active
+   - Run this query in SQL Editor:
+   ```sql
+   SELECT * FROM pg_trigger WHERE tgname = 'on_auth_user_created';
+   ```
+   - If it's missing, re-run the migrations from `supabase/migrations/`
+
+3. **Manually Create Missing Account**: If needed, create the account manually
+   ```sql
+   -- Replace USER_ID with your actual user ID from auth.users
+   INSERT INTO accounts (user_id, account_number, account_type, balance, initial_balance)
+   VALUES ('USER_ID', 'AT' || to_char(now(), 'YYYYMMDD') || '-MANUAL', 'PAPER', 100000.00, 100000.00);
+   ```
+
+4. **Check RLS Policies**: Ensure Row Level Security policies are properly configured
+   - The trigger function needs `SECURITY DEFINER` to bypass RLS during signup
+
+5. **Verify Environment Variables**: Ensure your deployment has the correct Supabase credentials
+
+### Stock Prices Not Updating
+
+If market prices aren't changing:
+
+1. Deploy the edge function: `update-market-data`
+2. Set up a cron job or manual trigger to call it periodically
+3. Check that the `securities` table has data
+
 ## License
 
 MIT

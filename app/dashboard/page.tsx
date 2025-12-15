@@ -7,6 +7,7 @@ import PortfolioStatsComponent from '../components/portfolio-stats';
 import PerformanceChart from '../components/performance-chart';
 import RecentTrades from '../components/recent-trades';
 import HoldingsTable from '../components/holdings-table';
+import MarketOverviewChart from '../components/market-overview-chart';
 import { PortfolioStats, ChartDataPoint, Trade, Asset } from '../types/dashboard';
 import { supabase } from '@/lib/supabase/client';
 import { Account, Holding, Transaction, Security, DailySnapshot } from '@/lib/supabase/types';
@@ -150,9 +151,17 @@ export default function DashboardPage() {
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center max-w-md mx-auto p-8">
           <div className="bg-white rounded-lg shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Account Not Found</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">Profile Not Found</h2>
+            <p className="text-gray-600 mb-4">
+              Your profile could not be loaded. This might happen if:
+            </p>
+            <ul className="text-left text-sm text-gray-600 mb-6 space-y-2">
+              <li>• The database migrations haven&apos;t been run</li>
+              <li>• Your account is still being set up</li>
+              <li>• There&apos;s a configuration issue</li>
+            </ul>
             <p className="text-gray-600 mb-6">
-              Your session is no longer valid. Please sign in again to continue.
+              Please try signing in again. If the problem persists, contact support.
             </p>
             <button
               onClick={handleSignOut}
@@ -167,7 +176,37 @@ export default function DashboardPage() {
   }
 
   if (!account) {
-    return null;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center max-w-md mx-auto p-8">
+          <div className="bg-white rounded-lg shadow-lg p-8">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">Trading Account Not Found</h2>
+            <p className="text-gray-600 mb-4">
+              Your trading account could not be found. This might happen if:
+            </p>
+            <ul className="text-left text-sm text-gray-600 mb-6 space-y-2">
+              <li>• Your account is still being created</li>
+              <li>• The database trigger is not configured</li>
+              <li>• There&apos;s a database setup issue</li>
+            </ul>
+            <div className="space-y-3">
+              <button
+                onClick={() => window.location.reload()}
+                className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                Refresh Page
+              </button>
+              <button
+                onClick={handleSignOut}
+                className="w-full px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+              >
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const pnlSummary = calculatePortfolioPnL(account, holdings, securities);
@@ -296,7 +335,12 @@ export default function DashboardPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="space-y-8">
           <PortfolioStatsComponent stats={stats} />
-          <PerformanceChart data={chartData} />
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+            <PerformanceChart data={chartData} />
+            {Object.keys(securities).length > 0 && (
+              <MarketOverviewChart securities={Object.values(securities)} />
+            )}
+          </div>
           <HoldingsTable assets={assets} />
           <RecentTrades trades={trades} />
         </div>
