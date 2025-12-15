@@ -121,28 +121,36 @@ supabase/
 
 If you see "Account Not Found" or "Profile Not Found" after signup:
 
-1. **Verify Database Migrations**: Make sure all migrations have been applied to your Supabase database
+**Good News:** The application now has automatic fallback profile creation! If the database trigger doesn't work, the app will create your profile and account automatically within a few seconds.
+
+**What happens now:**
+1. When you sign up, the app waits for the trigger to create your profile
+2. After 1.5 seconds, if no profile exists, the app creates it directly
+3. Your account should appear within 5 seconds maximum
+
+**If you still see errors:**
+
+1. **Wait and Refresh**: Sometimes it takes a moment. Wait 5 seconds and refresh the page.
+
+2. **Sign Out and Sign In Again**: If signup shows the error, try signing out and logging back in. The fallback will create your profile on login.
+
+3. **Verify Database Migrations**: Make sure all migrations have been applied to your Supabase database
    - Go to your Supabase Dashboard > SQL Editor
    - Check that all tables exist: `profiles`, `accounts`, `securities`, `holdings`, `transactions`
-
-2. **Check the Trigger Function**: Verify the `handle_new_user()` trigger is active
-   - Run this query in SQL Editor:
-   ```sql
-   SELECT * FROM pg_trigger WHERE tgname = 'on_auth_user_created';
-   ```
-   - If it's missing, re-run the migrations from `supabase/migrations/`
-
-3. **Manually Create Missing Account**: If needed, create the account manually
-   ```sql
-   -- Replace USER_ID with your actual user ID from auth.users
-   INSERT INTO accounts (user_id, account_number, account_type, balance, initial_balance)
-   VALUES ('USER_ID', 'AT' || to_char(now(), 'YYYYMMDD') || '-MANUAL', 'PAPER', 100000.00, 100000.00);
-   ```
+   - Run all migration files from `supabase/migrations/` in order
 
 4. **Check RLS Policies**: Ensure Row Level Security policies are properly configured
-   - The trigger function needs `SECURITY DEFINER` to bypass RLS during signup
+   - The INSERT policy on `profiles` table should allow authenticated users to insert their own profile
+   - Check that policies exist:
+   ```sql
+   SELECT schemaname, tablename, policyname FROM pg_policies WHERE tablename IN ('profiles', 'accounts');
+   ```
 
-5. **Verify Environment Variables**: Ensure your deployment has the correct Supabase credentials
+5. **Verify Environment Variables**: Ensure your deployment has the correct Supabase credentials in `.env`:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+6. **Check Browser Console**: Open developer tools and check for any error messages that might help diagnose the issue
 
 ### Stock Prices Not Updating
 
