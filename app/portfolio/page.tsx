@@ -58,8 +58,6 @@ export default function PortfolioPage() {
         .from('accounts')
         .select('*')
         .eq('user_id', profile!.id)
-        .order('created_at', { ascending: true })
-        .limit(1)
         .maybeSingle();
 
       if (accountData) {

@@ -39,7 +39,7 @@ export default function TradePage() {
   const loadTradeData = async () => {
     try {
       const [accountRes, securitiesRes] = await Promise.all([
-        supabase.from('accounts').select('*').eq('user_id', profile!.id).order('created_at', { ascending: true }).limit(1).maybeSingle(),
+        supabase.from('accounts').select('*').eq('user_id', profile!.id).maybeSingle(),
         supabase.from('securities').select('*').order('ticker')
       ]);
 
