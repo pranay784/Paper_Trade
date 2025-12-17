@@ -66,15 +66,12 @@ export default function MarketHeatmap({ securities }: MarketHeatmapProps) {
       ) : (
         <div className={`grid ${getSizeClass(securities)} gap-3`}>
           {securities.map((security) => {
-            const changePercent = security.previous_close > 0
-              ? ((security.current_price - security.previous_close) / security.previous_close) * 100
-              : 0;
-            const isPositive = changePercent >= 0;
+            const isPositive = security.changePercent >= 0;
 
             return (
               <div
                 key={security.ticker}
-                className={`${getColorIntensity(changePercent)} rounded-lg p-4 transition-all hover:scale-105 hover:shadow-lg cursor-pointer`}
+                className={`${getColorIntensity(security.changePercent)} rounded-lg p-4 transition-all hover:scale-105 hover:shadow-lg cursor-pointer`}
                 title={security.company_name}
               >
                 <div className="flex flex-col h-full">
@@ -92,7 +89,7 @@ export default function MarketHeatmap({ securities }: MarketHeatmapProps) {
                       ${security.current_price.toFixed(2)}
                     </div>
                     <div className="text-sm font-semibold">
-                      {isPositive ? '+' : ''}{changePercent.toFixed(2)}%
+                      {isPositive ? '+' : ''}{security.changePercent.toFixed(2)}%
                     </div>
                   </div>
                 </div>
