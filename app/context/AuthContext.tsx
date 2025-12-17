@@ -58,64 +58,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const fetchProfile = async (userId: string) => {
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .maybeSingle();
+      let attempts = 0;
+      const maxAttempts = 15;
 
-      if (error) throw error;
+      while (attempts < maxAttempts) {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', userId)
+          .maybeSingle();
 
-      if (!data) {
-        const { data: userData } = await supabase.auth.getUser();
-        if (userData?.user) {
-          const username = userData.user.user_metadata?.username ||
-                          userData.user.email?.split('@')[0] ||
-                          'user';
-
-          const { error: profileError } = await supabase
-            .from('profiles')
-            .insert({
-              id: userId,
-              username: username,
-              full_name: username
-            });
-
-          if (profileError && !profileError.message.includes('duplicate')) {
-            console.error('Error creating profile:', profileError);
-          } else {
-            const accountNumber = 'AT' + new Date().toISOString().split('T')[0].replace(/-/g, '') + '-' + Math.random().toString(36).substring(2, 10);
-
-            const { error: accountError } = await supabase
-              .from('accounts')
-              .insert({
-                user_id: userId,
-                account_number: accountNumber,
-                account_type: 'PAPER',
-                balance: 100000.00,
-                initial_balance: 100000.00
-              });
-
-            if (accountError && !accountError.message.includes('duplicate')) {
-              console.error('Error creating account:', accountError);
-            }
-
-            const { data: newProfile } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('id', userId)
-              .maybeSingle();
-
-            setProfile(newProfile);
-            return;
-          }
+        if (error) {
+          console.error('Error fetching profile:', error);
         }
+
+        if (data) {
+          setProfile(data);
+          setLoading(false);
+          return;
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 500));
+        attempts++;
       }
 
-      setProfile(data);
+      console.error('Profile not found after maximum attempts');
+      setLoading(false);
     } catch (error) {
       console.error('Error fetching profile:', error);
-    } finally {
       setLoading(false);
     }
   };
@@ -136,7 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (data.user) {
       let attempts = 0;
-      const maxAttempts = 10;
+      const maxAttempts = 15;
 
       while (attempts < maxAttempts) {
         const { data: profileData } = await supabase
@@ -147,49 +117,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         if (profileData) {
           setProfile(profileData);
-          break;
-        }
-
-        if (attempts === 3) {
-          try {
-            const { data: existingProfile } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('id', data.user.id)
-              .maybeSingle();
-
-            if (!existingProfile) {
-              const { error: profileError } = await supabase
-                .from('profiles')
-                .insert({
-                  id: data.user.id,
-                  username: username,
-                  full_name: username
-                });
-
-              if (profileError && !profileError.message.includes('duplicate')) {
-                console.error('Error creating profile:', profileError);
-              }
-
-              const accountNumber = 'AT' + new Date().toISOString().split('T')[0].replace(/-/g, '') + '-' + Math.random().toString(36).substring(2, 10);
-
-              const { error: accountError } = await supabase
-                .from('accounts')
-                .insert({
-                  user_id: data.user.id,
-                  account_number: accountNumber,
-                  account_type: 'PAPER',
-                  balance: 100000.00,
-                  initial_balance: 100000.00
-                });
-
-              if (accountError && !accountError.message.includes('duplicate')) {
-                console.error('Error creating account:', accountError);
-              }
-            }
-          } catch (manualError) {
-            console.error('Error manually creating profile/account:', manualError);
-          }
+          return;
         }
 
         await new Promise(resolve => setTimeout(resolve, 500));
