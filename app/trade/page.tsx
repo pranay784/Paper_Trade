@@ -1,19 +1,22 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
 import { Account, Security } from '@/lib/supabase/types';
 import Link from 'next/link';
 import { ArrowLeft, Clock, Zap } from 'lucide-react';
+import StockDetailsPanel from '../components/stock-details-panel';
 
 export default function TradePage() {
   const { user, profile, loading: authLoading } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const tickerFromUrl = searchParams.get('ticker');
   const [account, setAccount] = useState<Account | null>(null);
   const [securities, setSecurities] = useState<Security[]>([]);
-  const [selectedSecurity, setSelectedSecurity] = useState<string>('');
+  const [selectedSecurity, setSelectedSecurity] = useState<string>(tickerFromUrl || '');
   const [tradeType, setTradeType] = useState<'BUY' | 'SELL'>('BUY');
   const [orderType, setOrderType] = useState<'MARKET' | 'LIMIT'>('MARKET');
   const [quantity, setQuantity] = useState<string>('');
@@ -35,6 +38,16 @@ export default function TradePage() {
       loadTradeData();
     }
   }, [user, profile]);
+
+  useEffect(() => {
+    if (tickerFromUrl && securities.length > 0) {
+      const security = securities.find(s => s.ticker === tickerFromUrl);
+      if (security) {
+        setSelectedSecurity(tickerFromUrl);
+        setPrice(security.current_price.toString());
+      }
+    }
+  }, [tickerFromUrl, securities]);
 
   const loadTradeData = async () => {
     try {
@@ -213,7 +226,7 @@ export default function TradePage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center gap-4">
             <Link href="/dashboard" className="text-gray-600 hover:text-gray-900">
               <ArrowLeft className="w-6 h-6" />
@@ -226,8 +239,9 @@ export default function TradePage() {
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-white rounded-lg shadow-sm p-6">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 bg-white rounded-lg shadow-sm p-6">
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
               {error}
@@ -429,6 +443,17 @@ export default function TradePage() {
                   : `${tradeType === 'BUY' ? 'Buy' : 'Sell'} ${selectedSecurity || 'Security'}`}
             </button>
           </form>
+          </div>
+
+          <div className="lg:col-span-1 space-y-6">
+            {selectedSecurity ? (
+              <StockDetailsPanel ticker={selectedSecurity} showFullDetails />
+            ) : (
+              <div className="bg-white rounded-lg border border-gray-200 p-6 text-center">
+                <p className="text-gray-500">Select a security to view details</p>
+              </div>
+            )}
+          </div>
         </div>
       </main>
     </div>

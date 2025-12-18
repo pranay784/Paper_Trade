@@ -1,6 +1,7 @@
 'use client';
 
-import { TrendingUp, TrendingDown } from 'lucide-react';
+import Link from 'next/link';
+import { TrendingUp, TrendingDown, ExternalLink, ShoppingCart } from 'lucide-react';
 import { Asset } from '../types/dashboard';
 
 interface HoldingsTableProps {
@@ -21,6 +22,7 @@ export default function HoldingsTable({ assets }: HoldingsTableProps) {
               <th className="text-right py-3 px-4 text-sm font-medium text-gray-600">Current Price</th>
               <th className="text-right py-3 px-4 text-sm font-medium text-gray-600">Value</th>
               <th className="text-right py-3 px-4 text-sm font-medium text-gray-600">Change</th>
+              <th className="text-center py-3 px-4 text-sm font-medium text-gray-600">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -29,10 +31,10 @@ export default function HoldingsTable({ assets }: HoldingsTableProps) {
               return (
                 <tr key={asset.symbol} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                   <td className="py-4 px-4">
-                    <div>
-                      <div className="font-semibold text-gray-900">{asset.symbol}</div>
+                    <Link href={`/stock/${asset.symbol}`} className="block hover:text-blue-600 transition-colors">
+                      <div className="font-semibold text-gray-900 hover:text-blue-600">{asset.symbol}</div>
                       <div className="text-sm text-gray-600">{asset.name}</div>
-                    </div>
+                    </Link>
                   </td>
                   <td className="py-4 px-4 text-right text-gray-900">{asset.quantity}</td>
                   <td className="py-4 px-4 text-right text-gray-900">
@@ -53,6 +55,24 @@ export default function HoldingsTable({ assets }: HoldingsTableProps) {
                       <span className="text-sm">
                         ({isPositive ? '+' : ''}{asset.changePercent.toFixed(2)}%)
                       </span>
+                    </div>
+                  </td>
+                  <td className="py-4 px-4">
+                    <div className="flex items-center justify-center gap-2">
+                      <Link
+                        href={`/stock/${asset.symbol}`}
+                        className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                        title="View Details"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                      </Link>
+                      <Link
+                        href={`/trade?ticker=${asset.symbol}`}
+                        className="p-2 text-gray-500 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                        title="Trade"
+                      >
+                        <ShoppingCart className="w-4 h-4" />
+                      </Link>
                     </div>
                   </td>
                 </tr>
