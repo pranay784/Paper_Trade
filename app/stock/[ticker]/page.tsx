@@ -66,7 +66,7 @@ export default function StockDetailPage() {
         if (data) {
           setStockData(data);
         } else {
-          setError('Could not fetch stock data. Make sure the Finviz API service is running.');
+          setError('Could not fetch stock data. The ticker may be invalid or unavailable.');
         }
       } catch (err) {
         setError('Failed to connect to stock data service.');
@@ -109,11 +109,8 @@ export default function StockDetailPage() {
               <h3 className="font-semibold text-amber-800">Unable to Load Stock Data</h3>
               <p className="text-amber-700 mt-1">{error}</p>
               <p className="text-amber-600 text-sm mt-2">
-                To use this feature, start the Finviz API service:
+                Please check the ticker symbol and try again.
               </p>
-              <code className="block bg-amber-100 p-2 rounded mt-2 text-sm">
-                cd finviz-api && pip install -r requirements.txt && uvicorn main:app --reload
-              </code>
             </div>
           </div>
         </main>

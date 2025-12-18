@@ -1,7 +1,5 @@
 import { StockDetails } from '@/lib/types/finviz';
 
-const FINVIZ_API_URL = process.env.NEXT_PUBLIC_FINVIZ_API_URL || 'http://localhost:8000';
-
 const cache = new Map<string, { data: StockDetails; timestamp: number }>();
 const CACHE_DURATION = 5 * 60 * 1000;
 
@@ -15,7 +13,7 @@ export class FinvizService {
     }
 
     try {
-      const response = await fetch(`${FINVIZ_API_URL}/stock/${normalizedTicker}`, {
+      const response = await fetch(`/api/stock/${normalizedTicker}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -47,15 +45,7 @@ export class FinvizService {
   }
 
   static async isServiceAvailable(): Promise<boolean> {
-    try {
-      const response = await fetch(`${FINVIZ_API_URL}/health`, {
-        method: 'GET',
-        signal: AbortSignal.timeout(3000),
-      });
-      return response.ok;
-    } catch {
-      return false;
-    }
+    return true;
   }
 }
 
