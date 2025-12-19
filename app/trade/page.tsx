@@ -207,10 +207,10 @@ export default function TradePage() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-slate-900">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading trade page...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
+          <p className="mt-4 text-slate-400">Loading trade page...</p>
         </div>
       </div>
     );
@@ -224,16 +224,16 @@ export default function TradePage() {
   const totalCost = parseFloat(quantity || '0') * effectivePrice;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200">
+    <div className="min-h-screen bg-slate-900">
+      <header className="bg-slate-800 border-b border-slate-700">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center gap-4">
-            <Link href="/dashboard" className="text-gray-600 hover:text-gray-900">
+            <Link href="/dashboard" className="text-slate-400 hover:text-white">
               <ArrowLeft className="w-6 h-6" />
             </Link>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Execute Trade</h1>
-              <p className="text-gray-600 text-sm">Cash Balance: ${account.balance.toFixed(2)}</p>
+              <h1 className="text-2xl font-bold text-white">Execute Trade</h1>
+              <p className="text-slate-400 text-sm">Cash Balance: ${account.balance.toFixed(2)}</p>
             </div>
           </div>
         </div>
@@ -241,22 +241,22 @@ export default function TradePage() {
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 bg-white rounded-lg shadow-sm p-6">
+          <div className="lg:col-span-2 bg-slate-800 rounded-lg border border-slate-700 p-6">
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
+            <div className="bg-red-900/30 border border-red-700 text-red-400 px-4 py-3 rounded-lg mb-6">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-6">
+            <div className="bg-green-900/30 border border-green-700 text-green-400 px-4 py-3 rounded-lg mb-6">
               {success}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-slate-300 mb-2">
                 Order Type
               </label>
               <div className="grid grid-cols-2 gap-4">
@@ -266,7 +266,7 @@ export default function TradePage() {
                   className={`py-3 px-4 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${
                     orderType === 'MARKET'
                       ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
                   }`}
                 >
                   <Zap className="w-4 h-4" />
@@ -278,14 +278,14 @@ export default function TradePage() {
                   className={`py-3 px-4 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${
                     orderType === 'LIMIT'
                       ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
                   }`}
                 >
                   <Clock className="w-4 h-4" />
                   Limit
                 </button>
               </div>
-              <p className="text-xs text-gray-500 mt-2">
+              <p className="text-xs text-slate-400 mt-2">
                 {orderType === 'MARKET'
                   ? 'Execute immediately at current market price'
                   : 'Set a target price - executes when market reaches your price'}
@@ -293,7 +293,7 @@ export default function TradePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-slate-300 mb-2">
                 Trade Type
               </label>
               <div className="grid grid-cols-2 gap-4">
@@ -303,7 +303,7 @@ export default function TradePage() {
                   className={`py-3 px-4 rounded-lg font-medium transition-colors ${
                     tradeType === 'BUY'
                       ? 'bg-green-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
                   }`}
                 >
                   Buy
@@ -314,7 +314,7 @@ export default function TradePage() {
                   className={`py-3 px-4 rounded-lg font-medium transition-colors ${
                     tradeType === 'SELL'
                       ? 'bg-red-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
                   }`}
                 >
                   Sell
@@ -323,7 +323,7 @@ export default function TradePage() {
             </div>
 
             <div>
-              <label htmlFor="security" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="security" className="block text-sm font-medium text-slate-300 mb-2">
                 Security
               </label>
               <select
@@ -331,7 +331,7 @@ export default function TradePage() {
                 value={selectedSecurity}
                 onChange={(e) => handleSecurityChange(e.target.value)}
                 required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-3 bg-slate-700 border border-slate-600 text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="">Select a security</option>
                 {securities.map(sec => (
@@ -343,7 +343,7 @@ export default function TradePage() {
             </div>
 
             <div>
-              <label htmlFor="quantity" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="quantity" className="block text-sm font-medium text-slate-300 mb-2">
                 Quantity
               </label>
               <input
@@ -354,13 +354,13 @@ export default function TradePage() {
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
                 required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-3 bg-slate-700 border border-slate-600 text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="0"
               />
             </div>
 
             <div>
-              <label htmlFor="price" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="price" className="block text-sm font-medium text-slate-300 mb-2">
                 Current Market Price
               </label>
               <input
@@ -372,14 +372,14 @@ export default function TradePage() {
                 onChange={(e) => setPrice(e.target.value)}
                 required
                 disabled={orderType === 'LIMIT'}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-600"
+                className="w-full px-4 py-3 bg-slate-700 border border-slate-600 text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-slate-800 disabled:text-slate-500"
                 placeholder="0.00"
               />
             </div>
 
             {orderType === 'LIMIT' && (
               <div>
-                <label htmlFor="limitPrice" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="limitPrice" className="block text-sm font-medium text-slate-300 mb-2">
                   Limit Price
                 </label>
                 <input
@@ -390,10 +390,10 @@ export default function TradePage() {
                   value={limitPrice}
                   onChange={(e) => setLimitPrice(e.target.value)}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-3 bg-slate-700 border border-slate-600 text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   placeholder={tradeType === 'BUY' ? 'Target buy price (at or below market)' : 'Target sell price (at or above market)'}
                 />
-                <p className="text-xs text-gray-500 mt-2">
+                <p className="text-xs text-slate-400 mt-2">
                   {tradeType === 'BUY'
                     ? 'Order will execute when price drops to or below your limit'
                     : 'Order will execute when price rises to or above your limit'}
@@ -401,25 +401,25 @@ export default function TradePage() {
               </div>
             )}
 
-            <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+            <div className="bg-slate-900/50 border border-slate-700 rounded-lg p-4 space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-gray-600">Order Type:</span>
-                <span className="font-medium">{orderType === 'MARKET' ? 'Market Order' : 'Limit Order'}</span>
+                <span className="text-slate-400">Order Type:</span>
+                <span className="font-medium text-white">{orderType === 'MARKET' ? 'Market Order' : 'Limit Order'}</span>
               </div>
               {orderType === 'LIMIT' && limitPrice && (
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Limit Price:</span>
-                  <span className="font-medium">${parseFloat(limitPrice).toFixed(2)}</span>
+                  <span className="text-slate-400">Limit Price:</span>
+                  <span className="font-medium text-white">${parseFloat(limitPrice).toFixed(2)}</span>
                 </div>
               )}
-              <div className="flex justify-between items-center text-lg font-semibold pt-2 border-t border-gray-200">
-                <span>{orderType === 'LIMIT' ? 'Est. Total:' : 'Total Cost:'}</span>
-                <span className={tradeType === 'BUY' ? 'text-red-600' : 'text-green-600'}>
+              <div className="flex justify-between items-center text-lg font-semibold pt-2 border-t border-slate-700">
+                <span className="text-white">{orderType === 'LIMIT' ? 'Est. Total:' : 'Total Cost:'}</span>
+                <span className={tradeType === 'BUY' ? 'text-red-400' : 'text-green-400'}>
                   ${totalCost.toFixed(2)}
                 </span>
               </div>
               {orderType === 'LIMIT' && (
-                <p className="text-xs text-amber-600 mt-2">
+                <p className="text-xs text-amber-400 mt-2">
                   This order will remain pending until market price reaches your limit.
                 </p>
               )}
@@ -449,8 +449,8 @@ export default function TradePage() {
             {selectedSecurity ? (
               <StockDetailsPanel ticker={selectedSecurity} showFullDetails />
             ) : (
-              <div className="bg-white rounded-lg border border-gray-200 p-6 text-center">
-                <p className="text-gray-500">Select a security to view details</p>
+              <div className="bg-slate-800 rounded-lg border border-slate-700 p-6 text-center">
+                <p className="text-slate-400">Select a security to view details</p>
               </div>
             )}
           </div>

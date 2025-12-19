@@ -137,10 +137,10 @@ export default function DashboardPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-slate-900">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading dashboard...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
+          <p className="mt-4 text-slate-400">Loading dashboard...</p>
         </div>
       </div>
     );
@@ -148,19 +148,19 @@ export default function DashboardPage() {
 
   if (!user || !profile) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-slate-900">
         <div className="text-center max-w-md mx-auto p-8">
-          <div className="bg-white rounded-lg shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Profile Not Found</h2>
-            <p className="text-gray-600 mb-4">
+          <div className="bg-slate-800 rounded-lg border border-slate-700 p-8">
+            <h2 className="text-2xl font-bold text-white mb-4">Profile Not Found</h2>
+            <p className="text-slate-300 mb-4">
               Your profile could not be loaded. This might happen if:
             </p>
-            <ul className="text-left text-sm text-gray-600 mb-6 space-y-2">
+            <ul className="text-left text-sm text-slate-400 mb-6 space-y-2">
               <li>• The database migrations haven&apos;t been run</li>
               <li>• Your account is still being set up</li>
               <li>• There&apos;s a configuration issue</li>
             </ul>
-            <p className="text-gray-600 mb-6">
+            <p className="text-slate-300 mb-6">
               Please try signing in again. If the problem persists, contact support.
             </p>
             <button
@@ -177,14 +177,14 @@ export default function DashboardPage() {
 
   if (!account) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-slate-900">
         <div className="text-center max-w-md mx-auto p-8">
-          <div className="bg-white rounded-lg shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Trading Account Not Found</h2>
-            <p className="text-gray-600 mb-4">
+          <div className="bg-slate-800 rounded-lg border border-slate-700 p-8">
+            <h2 className="text-2xl font-bold text-white mb-4">Trading Account Not Found</h2>
+            <p className="text-slate-300 mb-4">
               Your trading account could not be found. This might happen if:
             </p>
-            <ul className="text-left text-sm text-gray-600 mb-6 space-y-2">
+            <ul className="text-left text-sm text-slate-400 mb-6 space-y-2">
               <li>• Your account is still being created</li>
               <li>• The database trigger is not configured</li>
               <li>• There&apos;s a database setup issue</li>
@@ -198,7 +198,7 @@ export default function DashboardPage() {
               </button>
               <button
                 onClick={handleSignOut}
-                className="w-full px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                className="w-full px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700 transition-colors"
               >
                 Sign Out
               </button>
@@ -253,26 +253,26 @@ export default function DashboardPage() {
       ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
+    <div className="min-h-screen bg-slate-900">
+      <header className="bg-slate-800 border-b border-slate-700 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">AlphaTrack</h1>
+              <h1 className="text-3xl font-bold text-white">AlphaTrack</h1>
               <div className="flex items-center gap-4 mt-1">
-                <p className="text-gray-600">Welcome back, {profile?.username || 'Trader'}</p>
+                <p className="text-slate-300">Welcome back, {profile?.username || 'Trader'}</p>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleManualRefresh}
                     disabled={isUpdating}
-                    className="flex items-center gap-1 px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1 px-2 py-1 text-xs bg-slate-700 text-slate-300 rounded hover:bg-slate-600 transition-colors disabled:opacity-50"
                     title="Refresh market data"
                   >
                     <RefreshCw className={`w-3 h-3 ${isUpdating ? 'animate-spin' : ''}`} />
                     {isUpdating ? 'Updating...' : 'Refresh Prices'}
                   </button>
                   {lastUpdate && (
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-slate-400">
                       Last updated: {lastUpdate.toLocaleTimeString()}
                     </span>
                   )}
@@ -296,21 +296,21 @@ export default function DashboardPage() {
               </Link>
               <Link
                 href="/history"
-                className="flex items-center gap-2 px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-slate-700 text-white rounded-lg hover:bg-slate-600 transition-colors"
               >
                 <History className="w-4 h-4" />
                 History
               </Link>
               <Link
                 href="/leaderboard"
-                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-600 transition-colors"
               >
                 <BarChart3 className="w-4 h-4" />
                 Leaderboard
               </Link>
               <Link
                 href="/orders"
-                className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors relative"
+                className="flex items-center gap-2 px-4 py-2 bg-amber-700 text-white rounded-lg hover:bg-amber-600 transition-colors relative"
               >
                 <Clock className="w-4 h-4" />
                 Orders
@@ -322,7 +322,7 @@ export default function DashboardPage() {
               </Link>
               <button
                 onClick={handleSignOut}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-slate-700 text-white rounded-lg hover:bg-slate-600 transition-colors"
               >
                 <LogOut className="w-4 h-4" />
                 Sign Out
