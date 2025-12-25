@@ -8,6 +8,7 @@ import PerformanceChart from '../components/performance-chart';
 import RecentTrades from '../components/recent-trades';
 import HoldingsTable from '../components/holdings-table';
 import MarketOverviewChart from '../components/market-overview-chart';
+import PortfolioHeatmap from '../components/portfolio-heatmap';
 import { PortfolioStats, ChartDataPoint, Trade, Asset } from '../types/dashboard';
 import { supabase } from '@/lib/supabase/client';
 import { Account, Holding, Transaction, Security, DailySnapshot } from '@/lib/supabase/types';
@@ -229,6 +230,7 @@ export default function DashboardPage() {
       quantity: holdingPnL.quantity,
       avgPrice: holdingPnL.averageCost,
       currentPrice: holdingPnL.currentPrice,
+      previousClose: holdingPnL.previousClose,
       value: holdingPnL.currentValue,
       change: holdingPnL.unrealizedPnL,
       changePercent: holdingPnL.unrealizedPnLPercent,
@@ -341,6 +343,15 @@ export default function DashboardPage() {
               <MarketOverviewChart securities={Object.values(securities)} />
             )}
           </div>
+          {holdings.length > 0 && (
+            <PortfolioHeatmap
+              holdings={holdings}
+              securities={securities}
+              cashBalance={pnlSummary.cashBalance}
+              totalValue={pnlSummary.totalValue}
+              compact
+            />
+          )}
           <HoldingsTable assets={assets} />
           <RecentTrades trades={trades} />
         </div>

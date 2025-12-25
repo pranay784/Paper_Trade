@@ -27,6 +27,7 @@ export interface Asset {
   quantity: number;
   avgPrice: number;
   currentPrice: number;
+  previousClose: number;
   value: number;
   change: number;
   changePercent: number;

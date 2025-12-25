@@ -8,6 +8,7 @@ import { Account, Holding, Security } from '@/lib/supabase/types';
 import { calculatePortfolioPnL, calculateHoldingPnL, PnLSummary } from '@/lib/services/pnl-service';
 import Link from 'next/link';
 import { ArrowLeft, TrendingUp, TrendingDown, DollarSign, PieChart, BarChart2 } from 'lucide-react';
+import PortfolioHeatmap from '../components/portfolio-heatmap';
 
 export default function PortfolioPage() {
   const { user, profile, loading: authLoading } = useAuth();
@@ -211,6 +212,17 @@ export default function PortfolioPage() {
           </div>
         </div>
 
+        {holdings.length > 0 && (
+          <div className="mb-8">
+            <PortfolioHeatmap
+              holdings={holdings}
+              securities={securities}
+              cashBalance={pnl.cashBalance}
+              totalValue={pnl.totalValue}
+            />
+          </div>
+        )}
+
         <div className="bg-slate-800 rounded-lg border border-slate-700 p-6 mb-8">
           <h2 className="text-xl font-bold text-white mb-6">Asset Allocation</h2>
           <div className="space-y-4">
@@ -236,8 +248,7 @@ export default function PortfolioPage() {
                 </div>
               </div>
             ))}
-
-            </div>
+          </div>
         </div>
 
         <div className="bg-slate-800 rounded-lg border border-slate-700 p-6">

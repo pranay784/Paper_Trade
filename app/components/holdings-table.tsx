@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { TrendingUp, TrendingDown, ExternalLink, ShoppingCart } from 'lucide-react';
 import { Asset } from '../types/dashboard';
+import SparklineChart from './sparkline-chart';
 
 interface HoldingsTableProps {
   assets: Asset[];
@@ -20,6 +21,7 @@ export default function HoldingsTable({ assets }: HoldingsTableProps) {
               <th className="text-right py-3 px-4 text-sm font-medium text-slate-400">Quantity</th>
               <th className="text-right py-3 px-4 text-sm font-medium text-slate-400">Avg Price</th>
               <th className="text-right py-3 px-4 text-sm font-medium text-slate-400">Current Price</th>
+              <th className="text-center py-3 px-4 text-sm font-medium text-slate-400 hidden md:table-cell">5D Chart</th>
               <th className="text-right py-3 px-4 text-sm font-medium text-slate-400">Value</th>
               <th className="text-right py-3 px-4 text-sm font-medium text-slate-400">Change</th>
               <th className="text-center py-3 px-4 text-sm font-medium text-slate-400">Actions</th>
@@ -42,6 +44,14 @@ export default function HoldingsTable({ assets }: HoldingsTableProps) {
                   </td>
                   <td className="py-4 px-4 text-right text-white">
                     ${asset.currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </td>
+                  <td className="py-4 px-4 hidden md:table-cell">
+                    <div className="flex justify-center">
+                      <SparklineChart
+                        currentPrice={asset.currentPrice}
+                        previousClose={asset.previousClose}
+                      />
+                    </div>
                   </td>
                   <td className="py-4 px-4 text-right font-semibold text-white">
                     ${asset.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
