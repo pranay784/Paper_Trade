@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ArbScope — Flash Loan Route Visualizer</title>
+<title>ArbScope - Live DEX Route Monitor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&family=Orbitron:wght@500;600;700&display=swap" rel="stylesheet">
@@ -26,12 +26,11 @@
     color:var(--text); font-family:'Exo 2',system-ui,-apple-system,Segoe UI,sans-serif;
     min-height:100vh; -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:1400px;margin:0 auto;padding:24px 20px 48px}
+  .wrap{max-width:1480px;margin:0 auto;padding:24px 20px 48px}
   .mono{font-family:'Orbitron','Exo 2',monospace;font-variant-numeric:tabular-nums}
   .icon{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-  /* header */
-  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
   .brand{display:flex;align-items:center;gap:12px}
   .brand-mark{
     width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
@@ -45,25 +44,25 @@
     background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);
     color:var(--amber-2);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
   }
-  .live-dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
-  .live-dot.off{background:var(--muted-2);box-shadow:none}
+  .badge.live{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.35);color:var(--green)}
+  .badge.down{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.35);color:var(--red)}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+  .live-dot.off{background:var(--red);box-shadow:0 0 10px rgba(248,113,113,.6)}
   .spacer{flex:1 1 auto}
   .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  button,select{
+  button,select,input[type=text]{
     font:inherit;color:var(--text);background:#16223C;border:1px solid var(--line-2);
-    border-radius:9px;padding:8px 13px;font-size:12px;font-weight:600;cursor:pointer;
+    border-radius:9px;padding:8px 13px;font-size:12px;font-weight:600;
     transition:background .2s,border-color .2s,color .2s;
   }
+  button,select{cursor:pointer}
   button:hover:not(:disabled),select:hover{background:#1D2B49;border-color:#475569}
   button:disabled{opacity:.45;cursor:not-allowed}
   button:focus-visible,select:focus-visible,input:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--amber)}
   button.primary{background:linear-gradient(135deg,var(--amber),#D97706);border-color:transparent;color:#1A1206}
   button.primary:hover:not(:disabled){background:linear-gradient(135deg,var(--amber-2),var(--amber))}
-  button.ghost{background:transparent}
-  .toggle{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
-  .toggle input{accent-color:var(--violet);width:15px;height:15px;cursor:pointer}
+  input[type=text]{width:340px;max-width:100%;font-weight:500}
 
-  /* layout */
   .grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
   .card{
     background:linear-gradient(180deg,var(--card),var(--card-2));
@@ -72,578 +71,850 @@
   }
   .span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-6{grid-column:span 6}
   .span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
-  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
   .card-head h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px}
   .card-head h2 .icon{width:16px;height:16px;color:var(--amber)}
-  .hint{font-size:11px;color:var(--muted-2)}
+  .hint{font-size:11px;color:var(--muted-2);line-height:1.5}
 
-  /* venue cards */
   .venue{border:1px solid var(--line);border-radius:11px;padding:13px;background:rgba(8,15,30,.45)}
   .venue + .venue{margin-top:12px}
-  .venue-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-  .venue-name{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .venue-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .venue-name{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .venue-tag{font-size:9px;padding:3px 6px;border-radius:5px;background:rgba(34,211,238,.12);color:var(--cyan);border:1px solid rgba(34,211,238,.25);font-weight:700;letter-spacing:.06em}
   .venue-tag.b{background:rgba(139,92,246,.14);color:#C4B5FD;border-color:rgba(139,92,246,.3)}
-  .price{font-size:23px;font-weight:700;letter-spacing:-.01em}
+  .venue-tag.ref{background:rgba(148,163,184,.12);color:#CBD5E1;border-color:rgba(148,163,184,.25)}
+  .price{font-size:22px;font-weight:700;letter-spacing:-.01em}
   .price small{font-size:11px;color:var(--muted);font-weight:500;margin-left:5px}
-  .delta{font-size:11px;font-weight:600}
-  .up{color:var(--green)}.down{color:var(--red)}
-  svg.spark{width:100%;height:58px;display:block;margin-top:8px;overflow:visible}
-  .spark .line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-  .gap-strip{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;
-    padding:9px 12px;border-radius:9px;background:rgba(245,158,11,.07);border:1px dashed rgba(245,158,11,.3);
-    font-size:12px;color:var(--amber-2);
-  }
-  .gap-strip b{font-family:'Orbitron',sans-serif;font-size:15px}
+  .meta{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.7}
+  .meta b{color:#CBD5E1;font-weight:600}
+  .addr{font-size:10px;color:var(--muted-2);word-break:break-all;margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 
-  /* scanner */
-  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .stat{background:rgba(8,15,30,.5);border:1px solid var(--line);border-radius:9px;padding:10px}
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .stat{background:rgba(8,15,30,.5);border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0}
   .stat span{display:block;font-size:10px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.07em}
-  .stat strong{display:block;font-family:'Orbitron',sans-serif;font-size:16px;margin-top:5px}
-  .scan-list{margin-top:12px;max-height:150px;overflow:auto;font-size:11px;line-height:1.75;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-  .scan-list div{border-bottom:1px solid rgba(30,41,59,.6);padding:3px 0}
-  .scan-list .hit{color:var(--amber-2)}
-  .scan-list .ok{color:var(--muted-2)}
+  .stat strong{display:block;font-family:'Orbitron',sans-serif;font-size:14px;margin-top:5px;word-break:break-word}
+  .stat small{display:block;font-size:10px;color:var(--muted);margin-top:4px;line-height:1.4}
 
-  /* opportunity */
-  .empty{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
-    min-height:190px;text-align:center;color:var(--muted-2);font-size:12px;
+  .banner{
+    margin-bottom:16px;padding:12px 14px;border-radius:10px;border:1px solid rgba(248,113,113,.35);
+    background:rgba(248,113,113,.08);color:#FECACA;font-size:12px;line-height:1.6;display:none;
   }
-  .empty .icon{width:30px;height:30px;color:var(--line-2)}
-  .opp-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .pill{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.3)}
-  .profit-big{font-family:'Orbitron',sans-serif;font-size:34px;color:var(--green);margin:12px 0 2px;letter-spacing:-.02em}
-  .profit-big small{font-size:13px;color:var(--muted);font-family:'Exo 2',sans-serif}
-  .route-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0;font-size:12px}
-  .node-chip{background:#16223C;border:1px solid var(--line-2);border-radius:7px;padding:6px 9px;font-weight:600}
-  .node-chip.buy{color:var(--cyan);border-color:rgba(34,211,238,.35)}
-  .node-chip.sell{color:#C4B5FD;border-color:rgba(139,92,246,.35)}
-  .route-line .icon{width:14px;height:14px;color:var(--muted-2)}
-  .actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .banner.show{display:block}
+  .banner b{color:#FCA5A5}
 
-  /* execution chain */
-  .chain{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-  .step{
-    border:1px solid var(--line);border-radius:10px;padding:11px 9px;background:rgba(8,15,30,.5);
-    min-height:96px;display:flex;flex-direction:column;gap:6px;transition:border-color .2s,background .2s,opacity .2s;
-  }
-  .step .n{font-family:'Orbitron',sans-serif;font-size:10px;color:var(--muted-2)}
-  .step .t{font-size:12px;font-weight:600;line-height:1.25}
-  .step .v{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,monospace;line-height:1.4}
-  .step .s{margin-top:auto;font-size:10px;color:var(--muted-2);display:flex;align-items:center;gap:5px}
-  .step.active{border-color:var(--amber);background:rgba(245,158,11,.09)}
-  .step.active .s{color:var(--amber-2)}
-  .step.done{border-color:rgba(52,211,153,.4)}
-  .step.done .s{color:var(--green)}
-  .step.fail{border-color:var(--red);background:rgba(248,113,113,.09)}
-  .step.fail .s{color:var(--red)}
-  .step .icon{width:13px;height:13px}
-  .step .v span{display:block}
-  .step .v .exp{color:var(--muted-2);text-decoration:line-through;text-decoration-color:rgba(148,163,184,.55);font-size:10px}
-  .step .v .act{color:var(--red);font-size:11px;font-weight:600}
-  .step .v .short{color:var(--red);font-size:10.5px;line-height:1.5}
-  .tx-bar{
-    display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px;padding:10px 12px;
-    border-radius:9px;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.25);font-size:11px;color:#C4B5FD;
-  }
-  .tx-bar b{color:var(--text);font-family:'Orbitron',sans-serif;font-size:12px}
-  .revert{
-    margin-top:12px;padding:11px 13px;border-radius:9px;font-size:12px;
-    background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35);color:#FCA5A5;
-  }
-
-  /* math table */
   table{width:100%;border-collapse:collapse;font-size:12px}
-  th,td{padding:8px 6px;text-align:right;border-bottom:1px solid rgba(30,41,59,.75)}
-  th:first-child,td:first-child{text-align:left}
-  thead th{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted-2);font-weight:600}
-  td.num{font-family:'Orbitron',sans-serif;font-size:11px}
-  tr.total td{border-bottom:none;border-top:1px solid var(--line-2);font-weight:700;padding-top:11px}
-  tr.total td.num{font-size:15px;color:var(--green)}
-  .formula{
-    margin-top:14px;padding:11px 12px;border-radius:9px;background:#080F1E;border:1px solid var(--line);
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--cyan);line-height:1.7;overflow-x:auto;white-space:nowrap;
-  }
-  .formula .cm{color:var(--muted-2)}
-  .legend{margin-top:10px;font-size:11px;color:var(--muted-2);line-height:1.6}
+  th,td{padding:10px 8px;border-bottom:1px solid rgba(30,41,59,.8);text-align:left;vertical-align:top}
+  th{font-size:10px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+  td.num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+  .good{color:var(--green)} .bad{color:var(--red)} .warn{color:var(--amber-2)} .neutral{color:var(--muted)}
 
-  /* deal log */
-  .log-scroll{max-height:250px;overflow:auto}
-  .deal{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid rgba(30,41,59,.7);font-size:11px}
-  .deal .tm{color:var(--muted-2);font-family:ui-monospace,Menlo,monospace}
-  .deal .rt{color:var(--muted)}
-  .deal .rt b{color:var(--text);font-weight:600}
-  .out{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border-radius:6px}
-  .out.win{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.3)}
-  .out.rev{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.3)}
+  .pill{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid}
+  .pill.gray{background:rgba(148,163,184,.10);color:#CBD5E1;border-color:rgba(148,163,184,.28)}
+  .pill.green{background:rgba(52,211,153,.12);color:var(--green);border-color:rgba(52,211,153,.3)}
+  .pill.red{background:rgba(248,113,113,.10);color:var(--red);border-color:rgba(248,113,113,.28)}
+  .big-verdict{font-family:'Orbitron',sans-serif;font-size:28px;margin:10px 0 6px;letter-spacing:-.01em}
+  .verdict-sub{font-size:12px;color:var(--muted);line-height:1.7;max-width:980px}
 
-  .note{font-size:11px;color:var(--muted-2);line-height:1.7;margin-top:12px}
-  .note b{color:var(--amber-2)}
-  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  ::-webkit-scrollbar{width:7px;height:7px}
-  ::-webkit-scrollbar-thumb{background:#24334F;border-radius:8px}
-  ::-webkit-scrollbar-track{background:transparent}
+  .note{margin-top:12px;padding:10px 12px;border-radius:9px;background:rgba(8,15,30,.5);border:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.7}
+  .note b{color:#CBD5E1}
+  .foot{margin-top:16px;font-size:11px;color:var(--muted-2);line-height:1.7}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:#CBD5E1}
 
-  @media(max-width:1100px){.span-4,.span-5,.span-7,.span-8{grid-column:span 6}}
-  @media(max-width:760px){
-    .span-4,.span-5,.span-6,.span-7,.span-8{grid-column:span 12}
-    .chain{grid-template-columns:repeat(2,1fr)}
-    .wrap{padding:16px 12px 36px}
-    .brand h1{font-size:16px}
-    .price{font-size:20px}
-  }
-  @media(prefers-reduced-motion:reduce){
-    *{animation:none!important;transition:none!important}
-  }
+  @media (max-width:1180px){ .span-4,.span-5,.span-6,.span-7,.span-8{grid-column:span 12} .stat-row{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:700px){ .stat-row{grid-template-columns:1fr} input[type=text]{width:100%} .wrap{padding:16px 14px 36px} .price{font-size:20px} }
 </style>
 </head>
 <body>
-
-<svg style="display:none" aria-hidden="true">
-  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
-  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
-  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h8"/></symbol>
-  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol>
-  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 15 9-15 9V3z"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
-</svg>
-
 <div class="wrap">
   <header>
     <div class="brand">
-      <div class="brand-mark"><svg class="icon"><use href="#i-zap"/></svg></div>
+      <div class="brand-mark" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M13 2 4 14h7l-1 8 10-12h-7z"/></svg>
+      </div>
       <div>
         <h1>ARBSCOPE</h1>
-        <p>Flash-loan route visualizer · how a bot finds and executes a deal</p>
+        <p>Live DEX route monitor (read-only, on-chain quotes at size)</p>
       </div>
     </div>
-    <span class="badge"><span class="live-dot" id="liveDot"></span><span id="feedLabel">Simulated feed</span></span>
+    <div id="modeBadge" class="badge live"><span id="liveDot" class="live-dot"></span><span id="modeText">LIVE</span></div>
     <div class="spacer"></div>
     <div class="controls">
-      <button id="pauseBtn" class="ghost" aria-label="Pause price feed"><svg class="icon"><use href="#i-pause"/></svg><span>Pause</span></button>
-      <button id="injectBtn" aria-label="Inject a price gap">Inject gap</button>
-      <select id="speed" aria-label="Simulation speed">
-        <option value="0.5">0.5×</option>
-        <option value="1" selected>1×</option>
-        <option value="2">2×</option>
-      </select>
-      <label class="toggle"><input type="checkbox" id="revertMode"> Force revert demo</label>
+      <label class="hint" for="rpcUrl" style="display:flex;align-items:center;gap:8px">RPC
+        <input id="rpcUrl" type="text" value="https://ethereum-rpc.publicnode.com" spellcheck="false">
+      </label>
+      <label class="hint" for="sizeSel">Size
+        <select id="sizeSel">
+          <option value="1000">$1,000</option>
+          <option value="5000">$5,000</option>
+          <option value="10000" selected>$10,000</option>
+          <option value="25000">$25,000</option>
+          <option value="100000">$100,000</option>
+        </select>
+      </label>
+      <button id="refreshBtn" class="primary" type="button">Refresh now</button>
     </div>
   </header>
 
-  <main class="grid">
+  <div id="feedBanner" class="banner"><b>FEED DOWN / NOT EXECUTABLE.</b> <span id="feedBannerMsg"></span></div>
 
-    <!-- price feed -->
-    <section class="card span-4">
-      <div class="card-head">
-        <h2><svg class="icon"><use href="#i-activity"/></svg> Live price feed</h2>
-        <span class="hint">ETH / USDC · streaming</span>
-      </div>
-      <div class="venue">
-        <div class="venue-top">
-          <div class="venue-name"><span class="venue-tag">DEX A</span> Uniswap V2</div>
-          <div class="price mono" id="uniPrice">$3,000.00</div>
-        </div>
-        <div class="delta" id="uniDelta">—</div>
-        <svg class="spark" id="uniSpark" viewBox="0 0 300 58" preserveAspectRatio="none" role="img" aria-label="Uniswap price history"></svg>
-      </div>
-      <div class="venue">
-        <div class="venue-top">
-          <div class="venue-name"><span class="venue-tag b">DEX B</span> SushiSwap</div>
-          <div class="price mono" id="sushiPrice">$3,000.00</div>
-        </div>
-        <div class="delta" id="sushiDelta">—</div>
-        <svg class="spark" id="sushiSpark" viewBox="0 0 300 58" preserveAspectRatio="none" role="img" aria-label="SushiSwap price history"></svg>
-      </div>
-      <div class="gap-strip">
-        <span>Price gap</span><b id="gapVal">0.00%</b><span id="gapDir">—</span>
-      </div>
-      <p class="note">The bot reads both venues on every tick. It has no capital of its own — it only looks for a gap wider than the combined fees.</p>
-    </section>
-
-    <!-- scanner -->
-    <section class="card span-4">
-      <div class="card-head">
-        <h2><svg class="icon"><use href="#i-search"/></svg> Bot scanner</h2>
-        <span class="hint" id="scanState">scanning…</span>
-      </div>
-      <div class="stat-row">
-        <div class="stat"><span>Scans</span><strong id="scanCount">0</strong></div>
-        <div class="stat"><span>Best gap</span><strong id="bestGap">0.00%</strong></div>
-        <div class="stat"><span>Block</span><strong id="blockNo">—</strong></div>
-      </div>
-      <div class="scan-list" id="scanList" aria-live="off"></div>
-      <p class="note"><b>Route test:</b> buy on the cheaper venue, sell on the dearer one, then subtract both 0.30% DEX fees, the 0.09% flash fee and gas. If the result is above $50, it is executable.</p>
-    </section>
-
-    <!-- opportunity -->
-    <section class="card span-4" id="oppCard">
-      <div class="card-head">
-        <h2><svg class="icon"><use href="#i-zap"/></svg> Opportunity</h2>
-        <span class="hint">quote held 6s · net of costs</span>
-      </div>
-      <div id="oppEmpty" class="empty">
-        <svg class="icon"><use href="#i-search"/></svg>
-        <div>No executable edge right now.</div>
-        <div style="color:var(--muted-2);font-size:11px">Waiting for a gap wider than fees + gas…</div>
-      </div>
-      <div id="oppBody" style="display:none">
-        <div class="opp-head">
-          <span class="pill">executable</span>
-          <span class="hint mono" id="oppTime">—</span>
-        </div>
-        <div class="profit-big mono" id="oppProfit">+$0.00 <small>est. profit</small></div>
-        <div class="route-line">
-          <span class="node-chip buy" id="buyChip">Buy @ Uniswap V2</span>
-          <svg class="icon"><use href="#i-arrow"/></svg>
-          <span class="node-chip sell" id="sellChip">Sell @ SushiSwap</span>
-        </div>
-        <div class="hint" id="oppDetail">—</div>
-        <div class="actions">
-          <button class="primary" id="execBtn" aria-label="Execute this route in one transaction">Execute route</button>
-          <button class="ghost" id="skipBtn" aria-label="Skip this opportunity">Skip</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- execution chain -->
-    <section class="card span-7">
-      <div class="card-head">
-        <h2><svg class="icon"><use href="#i-route"/></svg> One transaction, five internal calls</h2>
-        <span class="hint">all steps share one atomic execution</span>
-      </div>
-      <div class="chain" id="chain">
-        <div class="step" data-step="0"><div class="n">01</div><div class="t">Aave</div><div class="v">borrow $1,000,000</div><div class="s"><svg class="icon"><use href="#i-dot"/></svg><span>waiting</span></div></div>
-        <div class="step" data-step="1"><div class="n">02</div><div class="t" id="stepBuy">Uniswap V2</div><div class="v" id="stepBuyVal">buy ETH</div><div class="s"><svg class="icon"><use href="#i-dot"/></svg><span>waiting</span></div></div>
-        <div class="step" data-step="2"><div class="n">03</div><div class="t" id="stepSell">SushiSwap</div><div class="v" id="stepSellVal">sell ETH</div><div class="s"><svg class="icon"><use href="#i-dot"/></svg><span>waiting</span></div></div>
-        <div class="step" data-step="3"><div class="n">04</div><div class="t">Repay Aave</div><div class="v" id="stepRepayVal">principal + 0.09%</div><div class="s"><svg class="icon"><use href="#i-dot"/></svg><span>waiting</span></div></div>
-        <div class="step" data-step="4"><div class="n">05</div><div class="t">Net to bot</div><div class="v" id="stepProfit">—</div><div class="s"><svg class="icon"><use href="#i-dot"/></svg><span>waiting</span></div></div>
-      </div>
-      <div class="tx-bar">
-        <svg class="icon"><use href="#i-shield"/></svg>
-        <span>TX <b id="txHash">0x—</b> · block <b id="txBlock">—</b></span>
-        <span id="txStatus">Not submitted</span>
-      </div>
-      <div id="revertBox" class="revert" style="display:none"></div>
-      <p class="note">There is no "wait for confirmation" between steps. The ETH from step 02 is used instantly by step 03 inside the same EVM execution. If repayment at step 04 fails, the chain <b>reverts every step</b> — the lender never loses funds.</p>
-    </section>
-
-    <!-- route math -->
-    <section class="card span-5">
-      <div class="card-head">
-        <h2><svg class="icon"><use href="#i-table"/></svg> Route computation</h2>
-        <span class="hint">$1,000,000 notional</span>
-      </div>
-      <table>
-        <thead><tr><th>Step</th><th>Rate</th><th>USDC</th></tr></thead>
-        <tbody id="mathBody">
-          <tr><td>Borrow from Aave</td><td>—</td><td class="num">+1,000,000.00</td></tr>
-          <tr><td>Buy-side fee (0.30%)</td><td>—</td><td class="num">−3,000.00</td></tr>
-          <tr><td>ETH received</td><td id="mBuyRate">—</td><td class="num" id="mEth">—</td></tr>
-          <tr><td>Gross sale proceeds</td><td id="mSellRate">—</td><td class="num" id="mGross">—</td></tr>
-          <tr><td>Sell-side fee (0.30%)</td><td>—</td><td class="num" id="mSellFee">—</td></tr>
-          <tr><td>Net after sale</td><td>—</td><td class="num" id="mNet">—</td></tr>
-          <tr><td>Repay principal + fee</td><td>0.09%</td><td class="num" id="mRepay">—</td></tr>
-          <tr><td>Gas estimate</td><td>—</td><td class="num">−12.00</td></tr>
-          <tr class="total"><td>Net profit</td><td>—</td><td class="num" id="mProfit">—</td></tr>
-        </tbody>
-      </table>
-      <div class="formula">
-        <span class="cm">// the whole route in one expression</span><br>
-        profit = C·(1−f)·(p<sub>sell</sub>/p<sub>buy</sub>)·(1−f)<br>
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;− C·(1+f<sub>flash</sub>) − gas
-      </div>
-      <p class="legend">C = $1,000,000 · f = 0.30% per DEX · f<sub>flash</sub> = 0.09% · gas ≈ $12. The bot recomputes this on every scan and only submits when the result clears its threshold.</p>
-    </section>
-
-    <!-- deal log -->
+  <div class="grid">
     <section class="card span-12">
       <div class="card-head">
-        <h2><svg class="icon"><use href="#i-list"/></svg> Deal log</h2>
-        <span class="hint" id="dealCount">0 deals</span>
+        <h2><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Snapshot (pinned)</h2>
+        <div class="hint">All reads pinned to the same block. Poll every ~12s. Read-only <code>eth_call</code>/<code>eth_getLogs</code> only.</div>
       </div>
-      <div class="log-scroll" id="dealLog">
-        <div class="deal" style="color:var(--muted-2)"><span class="tm">—</span><span class="rt">No routes executed yet. Inject a gap, then press <b>Execute route</b>.</span><span></span></div>
+      <div class="stat-row">
+        <div class="stat"><span>Block</span><strong id="statBlock">-</strong><small id="statBlockAge">-</small></div>
+        <div class="stat"><span>Block timestamp (UTC)</span><strong id="statTs">-</strong><small id="statTsIso">-</small></div>
+        <div class="stat"><span>Gas (EIP-1559 est.)</span><strong id="statGas">-</strong><small id="statGasDetail">-</small></div>
+        <div class="stat"><span>Source</span><strong id="statSource" style="font-size:12px">-</strong><small id="statPoll">poll 12s / manual refresh</small></div>
       </div>
     </section>
 
-  </main>
+    <section class="card span-4">
+      <div class="card-head">
+        <h2><svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>Venues (USDC/WETH)</h2>
+        <div class="hint">Pair addresses derived from factory contracts</div>
+      </div>
+      <div class="venue">
+        <div class="venue-top">
+          <div class="venue-name">Uniswap V2 <span class="venue-tag">V2</span></div>
+          <div class="price mono" id="uniMid">- <small>USDC/WETH</small></div>
+        </div>
+        <div class="addr" id="uniPair">pair: -</div>
+        <div class="meta" id="uniReserves">-</div>
+        <div class="meta" id="uniActivity">-</div>
+      </div>
+      <div class="venue">
+        <div class="venue-top">
+          <div class="venue-name">SushiSwap V2 <span class="venue-tag b">V2</span></div>
+          <div class="price mono" id="sushiMid">- <small>USDC/WETH</small></div>
+        </div>
+        <div class="addr" id="sushiPair">pair: -</div>
+        <div class="meta" id="sushiReserves">-</div>
+        <div class="meta" id="sushiActivity">-</div>
+      </div>
+      <div class="venue">
+        <div class="venue-top">
+          <div class="venue-name">Uniswap V3 0.05% <span class="venue-tag ref">REFERENCE ONLY</span></div>
+          <div class="price mono" id="v3Mid">- <small>USDC/WETH</small></div>
+        </div>
+        <div class="addr" id="v3Pool">pool: -</div>
+        <div class="meta"><b>Not executable in this monitor.</b> Mid from <code>slot0</code> only; no V3 size quote. QuoterV2 read-only quoting is not wired, so this leg is never labeled executable.</div>
+      </div>
+      <div class="note">
+        <b>Fee math (V2 constant product, on-chain):</b> quotes use router <code>getAmountsOut</code> (0.30% fee per swap, baked in). Net also subtracts <b>0.05% Aave V3 flash-loan premium</b> (not 0.09%) and live gas.
+      </div>
+    </section>
+
+    <section class="card span-8">
+      <div class="card-head">
+        <h2><svg class="icon" viewBox="0 0 24 24"><path d="M22 3 2 3 10 12.46V19l4 2v-8.54z"/></svg>Routes at selected size</h2>
+        <div class="hint">Quoted at size via on-chain router <code>getAmountsOut</code> at the pinned block. "No edge" is the expected outcome most of the time.</div>
+      </div>
+      <div style="overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Direction</th>
+              <th>WETH out (leg 1)</th>
+              <th>USDC back (leg 2)</th>
+              <th>Slippage vs mid</th>
+              <th>Gross PnL</th>
+              <th>Net (after Aave 0.05% + gas)</th>
+              <th>Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="routesBody">
+            <tr><td colspan="7" class="neutral">Loading live snapshot...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note" id="routeNote">
+        <b>Slippage</b> = execution price vs pool mid price for that leg (worse by X%). <b>Gas assumption:</b> <span id="gasAssumption">350,000 gas units</span> (flash loan + 2 V2 swaps + transfers/approvals). Gas priced from <code>eth_feeHistory</code> (baseFee + 50th pct priority) and converted using the Uniswap V2 mid. This is an estimate, not a guarantee.
+      </div>
+    </section>
+
+    <section class="card span-7">
+      <div class="card-head">
+        <h2><svg class="icon" viewBox="0 0 24 24"><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>Decision / honest signal</h2>
+        <div id="verdictPill" class="pill gray">LOADING</div>
+      </div>
+      <div id="verdictBig" class="big-verdict neutral">Waiting for live data</div>
+      <div id="verdictSub" class="verdict-sub">A spread alone is never a signal. This view requires pinned-block reserves, size-quoted output, gas, and recent swap activity before it can ever label a route green.</div>
+      <div class="note" id="breakEvenNote"><b>Break-even / max size search:</b> -</div>
+    </section>
+
+    <section class="card span-5">
+      <div class="card-head">
+        <h2><svg class="icon" viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg>Badge rule (exact)</h2>
+      </div>
+      <div class="note" style="margin-top:0">
+        <b>GREEN only when ALL are true:</b><br>
+        1) net(size) &gt; 0 (after Aave 0.05% + gas)<br>
+        2) size &lt;= 2% of the smaller pool's USDC reserve (depth guard)<br>
+        3) recent swaps &gt;= <span id="swapThresholdText">1</span> in the last <span id="swapWindowText">200</span> blocks per pool (activity guard)<br><br>
+        <b>Otherwise:</b> grey ILLUSORY / TRAP / NO EDGE. A spread alone is never a signal. If activity is unknown, green is blocked.
+      </div>
+      <div class="note">
+        <b>Fail-closed:</b> block age &gt; 60s, RPC error, or zero reserves =&gt; FEED DOWN. No synthetic/random/cached prices. No silent fallback.
+      </div>
+    </section>
+  </div>
+
+  <div class="foot">
+    <b>Sources (read-only):</b> Uniswap V2 Factory <code>0x5C69...aA6f</code> (getPair), Sushi V2 Factory <code>0xC0AE...f2Ac</code> (getPair), Uniswap V3 Factory <code>0x1F98...F984</code> (getPool 0.05%), V2 pair <code>getReserves/token0/token1</code>, V2 routers <code>getAmountsOut</code> (Uni <code>0x7a25...48D</code>, Sushi <code>0xd9e1...B9F</code>), V3 pool <code>slot0</code> (reference mid only), <code>eth_feeHistory</code>, <code>eth_getLogs</code> (Swap topic <code>0xd78a...d822</code>). No backend, no keys, no transactions.
+  </div>
 </div>
 
 <script>
 (() => {
   'use strict';
 
-  const C = 1_000_000, DEX_FEE = 0.003, FLASH_FEE = 0.0009, GAS = 12, MIN_PROFIT = 50;
-  const $ = id => document.getElementById(id);
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const sleep = ms => new Promise(r => setTimeout(r, reduceMotion ? 0 : ms));
-
-  const S = {
-    running:true, speed:1, revertMode:false, busy:false,
-    prices:{uni:3000, sushi:3000},
-    prev:{uni:3000, sushi:3000},
-    hist:{uni:[], sushi:[]},
-    scans:0, bestGap:0, block:21845000, tx:0,
-    scanLines:[], deals:[], current:null, skipped:false
+  // --- constants (verified) ---
+  const DEFAULT_RPC = 'https://ethereum-rpc.publicnode.com';
+  const USDC = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
+  const WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2';
+  const UNI_FACTORY = '0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f';
+  const SUSHI_FACTORY = '0xC0AEe478e3658e2610c5F7A4A2E1777cE9e4f2Ac';
+  const V3_FACTORY = '0x1F98431c8aD98523631AE4a59f267346ea31F984';
+  const UNI_ROUTER = '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D';
+  const SUSHI_ROUTER = '0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F';
+  const V3_FEE = 500; // 0.05%
+  const AAVE_PREMIUM = 0.0005; // 0.05% (Aave V3 flashLoanSimple premium, not 0.09%)
+  const GAS_UNITS = 350000n; // assumption: Aave flashLoanSimple + 2 V2 swaps + approvals/transfers
+  const GAS_UNITS_DISPLAY = '350,000';
+  const SWAP_TOPIC = '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822';
+  const LOG_WINDOW_BLOCKS = 200; // stated window; kept small for public RPC range limits
+  const SWAP_THRESHOLD = 1; // minimum swaps per pool in window to allow GREEN
+  const MAX_BLOCK_AGE_S = 60;
+  const POLL_MS = 12000;
+  const SEL = {
+    getPair: '0xe6a43905',
+    getReserves: '0x0902f1ac',
+    token0: '0x0dfe1681',
+    token1: '0xd21220a7',
+    getPool: '0x1698ee82',
+    slot0: '0x3850c7bd',
+    getAmountsOut: '0xd06ca61f'
   };
-  for (let i=0;i<40;i++){ S.hist.uni.push(3000); S.hist.sushi.push(3000); }
 
-  const fmtUsd = n => '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const fmtSigned = n => (n>=0?'+':'−') + '$' + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const now = () => new Date().toLocaleTimeString('en-GB',{hour12:false});
+  const $ = (id) => document.getElementById(id);
+  const rpcInput = $('rpcUrl');
+  const sizeSel = $('sizeSel');
+  const refreshBtn = $('refreshBtn');
 
-  function computeRoute(pBuy, pSell){
-    const afterBuyFee = C * (1 - DEX_FEE);
-    const eth = afterBuyFee / pBuy;
-    const gross = eth * pSell;
-    const sellFee = gross * DEX_FEE;
-    const net = gross - sellFee;
-    const repay = C * (1 + FLASH_FEE);
-    const profit = net - repay - GAS;
-    return {pBuy,pSell,eth,gross,sellFee,net,repay,profit,afterBuyFee,
-            gapPct:(pSell/pBuy - 1)*100};
+  let pollTimer = null;
+  let inFlight = false;
+
+  function padAddr(addr) { return addr.toLowerCase().replace(/^0x/, '').padStart(64, '0'); }
+  function padUint(n) { return BigInt(n).toString(16).padStart(64, '0'); }
+  function padU24(n) { return Number(n).toString(16).padStart(64, '0'); }
+  function hexToBig(hex) { return BigInt(hex); }
+  function fmtUsd(n, digits) {
+    const d = digits === undefined ? 2 : digits;
+    return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
+  function fmtNum(n, digits) {
+    const d = digits === undefined ? 2 : digits;
+    return Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtSignedUsd(n) {
+    const sign = n >= 0 ? '+' : '-';
+    return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtPct(n, digits) {
+    const d = digits === undefined ? 4 : digits;
+    return (n >= 0 ? '+' : '') + Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
+  }
+  function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
-  function findOpportunity(){
-    const {uni,sushi} = S.prices;
-    const buyUni = uni <= sushi;
-    const r = computeRoute(Math.min(uni,sushi), Math.max(uni,sushi));
-    S.bestGap = Math.max(S.bestGap, r.gapPct);
-    if (r.profit >= MIN_PROFIT && !S.skipped){
-      return Object.assign({}, r, {
-        buy:buyUni?'Uniswap V2':'SushiSwap',
-        sell:buyUni?'SushiSwap':'Uniswap V2',
-        time:now(), foundAt:Date.now()
+  async function rpcCall(method, params, timeoutMs) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeoutMs || 15000);
+    try {
+      const res = await fetch(rpcInput.value.trim(), {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+        signal: ctrl.signal
       });
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + res.statusText);
+      const json = await res.json();
+      if (json.error) throw new Error(json.error.message || JSON.stringify(json.error));
+      return json.result;
+    } finally {
+      clearTimeout(t);
     }
-    return null;
   }
 
-  function tick(){
-    for (const k of ['uni','sushi']){
-      S.prev[k] = S.prices[k];
-      const p = S.prices[k];
-      const drift = (3000 - p) * 0.03;
-      const noise = p * (Math.random() - 0.5) * 0.006;
-      S.prices[k] = Math.max(1800, Math.min(4200, p + drift + noise));
-      S.hist[k].push(S.prices[k]);
-      if (S.hist[k].length > 48) S.hist[k].shift();
+  async function ethCall(to, data, blockTag) {
+    return rpcCall('eth_call', [{ to, data }, blockTag]);
+  }
+
+  function decodeAddress(result) {
+    return '0x' + result.slice(-40).toLowerCase();
+  }
+  function decodeUint(result) {
+    return BigInt('0x' + result.slice(-64));
+  }
+  function decodeReserves(result) {
+    const h = result.slice(2);
+    if (h.length < 192) throw new Error('getReserves returned short data');
+    return {
+      r0: BigInt('0x' + h.slice(0, 64)),
+      r1: BigInt('0x' + h.slice(64, 128)),
+      ts: Number(BigInt('0x' + h.slice(128, 192)))
+    };
+  }
+  function decodeAmounts(result) {
+    const h = result.slice(2);
+    if (h.length < 128) throw new Error('getAmountsOut returned short data');
+    const len = Number(BigInt('0x' + h.slice(64, 128)));
+    const out = [];
+    for (let i = 0; i < len; i++) {
+      const start = 128 + i * 64;
+      out.push(BigInt('0x' + h.slice(start, start + 64)));
     }
-    S.scans++;
-    const opp = findOpportunity();
-    if (S.current === null && opp) S.current = opp;
-    // hold a found quote briefly so it can actually be inspected and executed
-    if (S.current !== null && !opp && !S.busy && Date.now() - S.current.foundAt > 6000) {
-      S.current = null; S.skipped = false;
-    }
-    addScanLine(opp);
-    render();
+    return out;
+  }
+  function encodeGetAmountsOut(amountIn, path) {
+    let data = SEL.getAmountsOut;
+    data += padUint(amountIn);
+    data += padUint(0x40);
+    data += padUint(path.length);
+    for (const a of path) data += padAddr(a);
+    return data;
   }
 
-  function addScanLine(opp){
-    const gap = (Math.max(S.prices.uni,S.prices.sushi)/Math.min(S.prices.uni,S.prices.sushi)-1)*100;
-    let cls='ok', txt=`[${now()}] scan ${S.scans} · gap ${gap.toFixed(2)}% · no edge`;
-    if (opp){ cls='hit'; txt=`[${now()}] scan ${S.scans} · gap ${opp.gapPct.toFixed(2)}% · ROUTE FOUND ${fmtSigned(opp.profit)}`; }
-    S.scanLines.unshift({cls,txt});
-    if (S.scanLines.length>7) S.scanLines.pop();
-  }
-
-  function sparkline(el, data, min, max, color, id){
-    const n = data.length, w = 300, h = 58;
-    const y = v => h - 5 - ((v-min)/(max-min||1)) * (h-12);
-    const pts = data.map((v,i) => `${(i/(n-1)*w).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-    const lastY = y(data[n-1]).toFixed(1);
-    el.innerHTML = `
-      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${color}" stop-opacity=".28"/>
-        <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
-      </linearGradient></defs>
-      <path d="M0,${h} L${pts.replace(/ /g,' L')} L${w},${h} Z" fill="url(#${id})"/>
-      <polyline class="line" points="${pts}" stroke="${color}"/>
-      <circle cx="${w}" cy="${lastY}" r="3" fill="${color}"/>`;
-  }
-
-  function render(){
-    const {uni,sushi} = S.prices;
-    $('uniPrice').textContent = fmtUsd(uni);
-    $('sushiPrice').textContent = fmtUsd(sushi);
-    for (const k of ['uni','sushi']){
-      const d = S.prices[k]-S.prev[k];
-      const el = $(k+'Delta');
-      el.textContent = `${d>=0?'▲':'▼'} ${fmtUsd(Math.abs(d))} since last tick`;
-      el.className = 'delta ' + (d>=0?'up':'down');
-    }
-    const all = S.hist.uni.concat(S.hist.sushi);
-    const lo = Math.min(...all), hi = Math.max(...all), pad = Math.max(2,(hi-lo)*0.15);
-    sparkline($('uniSpark'), S.hist.uni, lo-pad, hi+pad, '#22D3EE', 'gUni');
-    sparkline($('sushiSpark'), S.hist.sushi, lo-pad, hi+pad, '#A78BFA', 'gSushi');
-
-    const gap = (Math.max(uni,sushi)/Math.min(uni,sushi)-1)*100;
-    $('gapVal').textContent = gap.toFixed(2)+'%';
-    $('gapDir').textContent = Math.abs(uni-sushi)<0.01 ? 'aligned' : (uni<sushi?'Uni cheaper':'Sushi cheaper');
-
-    $('scanCount').textContent = S.scans.toLocaleString();
-    $('bestGap').textContent = S.bestGap.toFixed(2)+'%';
-    $('blockNo').textContent = S.block.toLocaleString();
-    $('scanList').innerHTML = S.scanLines.map(l =>
-      `<div class="${l.cls}">${l.txt}</div>`).join('');
-    $('scanState').textContent = S.running ? 'scanning…' : 'paused';
-
-    renderOpp();
-    renderMath(S.current || computeRoute(Math.min(uni,sushi),Math.max(uni,sushi)));
-  }
-
-  function renderOpp(){
-    const o = S.current;
-    $('oppEmpty').style.display = o ? 'none' : 'flex';
-    $('oppBody').style.display = o ? 'block' : 'none';
-    if (!o) return;
-    $('oppProfit').innerHTML = fmtSigned(o.profit) + ' <small>est. profit</small>';
-    $('oppTime').textContent = o.time;
-    $('buyChip').textContent = `Buy @ ${o.buy}`;
-    $('sellChip').textContent = `Sell @ ${o.sell}`;
-    $('oppDetail').textContent = `${fmtUsd(o.pBuy)} → ${fmtUsd(o.pSell)} · ${o.eth.toFixed(4)} ETH · gap ${o.gapPct.toFixed(2)}%`;
-    $('execBtn').disabled = S.busy;
-  }
-
-  function renderMath(r){
-    $('mBuyRate').textContent = fmtUsd(r.pBuy);
-    $('mEth').textContent = r.eth.toFixed(4)+' ETH';
-    $('mSellRate').textContent = fmtUsd(r.pSell);
-    $('mGross').textContent = fmtUsd(r.gross);
-    $('mSellFee').textContent = '−'+fmtUsd(r.sellFee).slice(1);
-    $('mNet').textContent = fmtUsd(r.net);
-    $('mRepay').textContent = '−'+fmtUsd(r.repay).slice(1);
-    $('mProfit').textContent = fmtSigned(r.profit);
-  }
-
-  function resetChain(){
-    document.querySelectorAll('.step').forEach(s=>{
-      s.classList.remove('active','done','fail');
-      s.querySelector('.s span').textContent='waiting';
-      s.querySelector('use').setAttribute('href','#i-dot');
-    });
-    ['stepBuyVal','stepSellVal','stepRepayVal','stepProfit'].forEach(id=>{
-      $(id).className='v'; $(id).textContent='—';
-    });
-    $('revertBox').style.display='none';
-    $('txStatus').textContent='Not submitted';
-  }
-
-  function setStep(i,state){
-    const s = document.querySelector(`.step[data-step="${i}"]`);
-    s.classList.remove('active','done','fail');
-    s.classList.add(state);
-    const span = s.querySelector('.s span'), use = s.querySelector('use');
-    if (state==='active'){ span.textContent='executing…'; use.setAttribute('href','#i-zap'); }
-    if (state==='done'){ span.textContent='done'; use.setAttribute('href','#i-check'); }
-    if (state==='fail'){ span.textContent='reverted'; use.setAttribute('href','#i-x'); }
-  }
-
-  async function execute(){
-    if (!S.current || S.busy) return;
-    S.busy = true; $('execBtn').disabled = true;
-    const o = Object.assign({},S.current);
-    resetChain();
-    S.tx++; S.block++;
-    const hash = '0x'+Math.random().toString(16).slice(2,10)+'…'+Math.random().toString(16).slice(2,6);
-    $('txHash').textContent = hash;
-    $('txBlock').textContent = S.block.toLocaleString();
-    $('txStatus').textContent = 'submitted — executing';
-    $('stepBuy').textContent = o.buy;
-    $('stepSell').textContent = o.sell;
-    $('stepBuyVal').textContent = `buy ${o.eth.toFixed(3)} ETH`;
-
-    // In the revert demo the price moves after the quote: simulate the worse fill.
-    const degraded = S.revertMode;
-    const actualNet = degraded ? o.repay - (180 + Math.random()*320) : o.net;
-    const shortfall = o.repay - actualNet;
-    $('stepSellVal').className = 'v';
-    $('stepSellVal').innerHTML = degraded
-      ? `<span class="exp">quoted ${fmtUsd(o.net)}</span><span class="act">actual ${fmtUsd(actualNet)}</span>`
-      : `sell → ${fmtUsd(o.net)}`;
-    $('stepRepayVal').className = 'v';
-    $('stepRepayVal').innerHTML = degraded
-      ? `<span class="short">need ${fmtUsd(o.repay)} · short ${fmtUsd(shortfall)}</span>`
-      : `repay ${fmtUsd(o.repay)}`;
-    $('stepProfit').className = 'v';
-    $('stepProfit').innerHTML = degraded
-      ? `<span class="exp">${fmtSigned(o.profit)} quoted</span><span class="act">no profit</span>`
-      : fmtSigned(o.profit);
-
-    let failedAt = -1;
-    for (let i=0;i<5;i++){
-      setStep(i,'active');
-      await sleep(280);
-      if (S.revertMode && i===2) { failedAt=2; setStep(i,'fail'); break; }
-      setStep(i,'done');
-    }
-
-    if (failedAt>=0){
-      for (let i=failedAt+1;i<5;i++){
-        setStep(i,'fail');
-        document.querySelector(`.step[data-step="${i}"] .s span`).textContent='rolled back';
-      }
-      $('txStatus').textContent = 'REVERTED — no state change';
-      $('revertBox').style.display='block';
-      $('revertBox').innerHTML = `<b>Price moved after the quote.</b> The route promised ${fmtUsd(o.net)} from selling ${o.eth.toFixed(3)} ETH, but the actual sale returned ${fmtUsd(actualNet)} — <b>${fmtUsd(shortfall)} short</b> of the ${fmtUsd(o.repay)} needed to repay Aave. The balance check failed, so the EVM rolled back all five calls. Aave's ${fmtUsd(C)} was never actually lent; the bot loses only gas (~${fmtUsd(GAS)}). That is the price risk between quoting and inclusion — the loan is "free", the execution is not.`;
-      recordDeal(o,'reverted',-GAS);
+  function setFeedState(ok, msg) {
+    const banner = $('feedBanner');
+    const modeBadge = $('modeBadge');
+    const modeText = $('modeText');
+    const dot = $('liveDot');
+    if (ok) {
+      banner.classList.remove('show');
+      $('feedBannerMsg').textContent = '';
+      modeBadge.className = 'badge live';
+      modeText.textContent = 'LIVE';
+      dot.className = 'live-dot';
     } else {
-      for (let i=failedAt+1;i<5;i++) setStep(i,'done');
-      $('txStatus').textContent = 'SETTLED — atomic success';
-      recordDeal(o,'settled',o.profit);
+      banner.classList.add('show');
+      $('feedBannerMsg').textContent = msg;
+      modeBadge.className = 'badge down';
+      modeText.textContent = 'FEED DOWN';
+      dot.className = 'live-dot off';
     }
-    S.current = null; S.skipped = true;
-    setTimeout(()=>{S.skipped=false;}, 1200);
-    S.busy=false;
-    render();
   }
 
-  function recordDeal(o,outcome,pnl){
-    S.deals.unshift({time:o.time,route:`${o.buy} @ ${fmtUsd(o.pBuy)} → ${o.sell} @ ${fmtUsd(o.pSell)}`,
-                     gap:o.gapPct,outcome,pnl});
-    if (S.deals.length>12) S.deals.pop();
-    $('dealCount').textContent = S.deals.length+' deal'+(S.deals.length===1?'':'s');
-    $('dealLog').innerHTML = S.deals.map(d=>`
-      <div class="deal">
-        <span class="tm">${d.time}</span>
-        <span class="rt"><b>${d.outcome==='settled'?fmtSigned(d.pnl):'reverted'}</b> · gap ${d.gap.toFixed(2)}% · ${d.route}</span>
-        <span class="out ${d.outcome==='settled'?'win':'rev'}">${d.outcome}</span>
-      </div>`).join('');
+  function clearDerived() {
+    $('uniMid').innerHTML = '- <small>USDC/WETH</small>';
+    $('sushiMid').innerHTML = '- <small>USDC/WETH</small>';
+    $('v3Mid').innerHTML = '- <small>USDC/WETH</small>';
+    $('uniPair').textContent = 'pair: -';
+    $('sushiPair').textContent = 'pair: -';
+    $('v3Pool').textContent = 'pool: -';
+    $('uniReserves').textContent = '-';
+    $('sushiReserves').textContent = '-';
+    $('uniActivity').textContent = '-';
+    $('sushiActivity').textContent = '-';
+    $('routesBody').innerHTML = '<tr><td colspan="7" class="neutral">No live data. Feed is down / not executable.</td></tr>';
+    $('verdictPill').className = 'pill gray';
+    $('verdictPill').textContent = 'NO DATA';
+    $('verdictBig').className = 'big-verdict bad';
+    $('verdictBig').textContent = 'FEED DOWN / NOT EXECUTABLE';
+    $('verdictSub').textContent = 'No synthetic/random/cached prices are shown. Fix the RPC or wait for a fresh block, then refresh.';
+    $('breakEvenNote').innerHTML = '<b>Break-even / max size search:</b> unavailable (feed down).';
+    $('statGas').textContent = '-';
+    $('statGasDetail').textContent = '-';
   }
 
-  // controls
-  $('pauseBtn').addEventListener('click',()=>{
-    S.running=!S.running;
-    $('pauseBtn').querySelector('span').textContent = S.running?'Pause':'Resume';
-    $('pauseBtn').querySelector('use').setAttribute('href',S.running?'#i-pause':'#i-play');
-    $('liveDot').classList.toggle('off',!S.running);
-    $('feedLabel').textContent = S.running?'Simulated feed':'Feed paused';
-  });
-  $('speed').addEventListener('change',e=>{S.speed=parseFloat(e.target.value);});
-  $('injectBtn').addEventListener('click',()=>{
-    S.prices.sushi = S.prices.uni * 1.012;
-    S.skipped=false;
-    tick();
-  });
-  $('revertMode').addEventListener('change',e=>{S.revertMode=e.target.checked;});
-  $('execBtn').addEventListener('click',execute);
-  $('skipBtn').addEventListener('click',()=>{S.current=null;S.skipped=true;render();setTimeout(()=>{S.skipped=false;},1000);});
+  async function getPair(factory, tokenA, tokenB, blockTag) {
+    const data = SEL.getPair + padAddr(tokenA) + padAddr(tokenB);
+    const res = await ethCall(factory, data, blockTag);
+    const addr = decodeAddress(res);
+    if (!addr || /^0x0+$/.test(addr)) throw new Error('Pair not found on factory ' + factory);
+    return addr;
+  }
+  async function getV3Pool(factory, tokenA, tokenB, fee, blockTag) {
+    const data = SEL.getPool + padAddr(tokenA) + padAddr(tokenB) + padU24(fee);
+    const res = await ethCall(factory, data, blockTag);
+    const addr = decodeAddress(res);
+    if (!addr || /^0x0+$/.test(addr)) throw new Error('V3 pool not found on factory');
+    return addr;
+  }
+  async function readV2Pair(pair, blockTag) {
+    const [t0Res, t1Res, reservesRes] = await Promise.all([
+      ethCall(pair, SEL.token0, blockTag),
+      ethCall(pair, SEL.token1, blockTag),
+      ethCall(pair, SEL.getReserves, blockTag)
+    ]);
+    const token0 = decodeAddress(t0Res);
+    const token1 = decodeAddress(t1Res);
+    const reserves = decodeReserves(reservesRes);
+    let usdcReserve, wethReserve;
+    if (token0.toLowerCase() === USDC.toLowerCase() && token1.toLowerCase() === WETH.toLowerCase()) {
+      usdcReserve = reserves.r0;
+      wethReserve = reserves.r1;
+    } else if (token0.toLowerCase() === WETH.toLowerCase() && token1.toLowerCase() === USDC.toLowerCase()) {
+      usdcReserve = reserves.r1;
+      wethReserve = reserves.r0;
+    } else {
+      throw new Error('Unexpected pair tokens: ' + token0 + ' / ' + token1);
+    }
+    if (usdcReserve <= 0n || wethReserve <= 0n) throw new Error('Zero reserves on pair ' + pair);
+    const usdc = Number(usdcReserve) / 1e6;
+    const weth = Number(wethReserve) / 1e18;
+    const mid = usdc / weth;
+    return { pair, token0, token1, usdcReserve, wethReserve, usdc, weth, mid, reserveTimestamp: reserves.ts };
+  }
 
-  setInterval(()=>{ if (S.running && !S.busy) tick(); }, 700);
-  resetChain();
-  tick();
+  async function readV3Mid(pool, blockTag) {
+    // reference only: slot0 mid price, no size quote
+    const [t0Res, t1Res, slotRes] = await Promise.all([
+      ethCall(pool, SEL.token0, blockTag),
+      ethCall(pool, SEL.token1, blockTag),
+      ethCall(pool, SEL.slot0, blockTag)
+    ]);
+    const token0 = decodeAddress(t0Res);
+    const token1 = decodeAddress(t1Res);
+    const sqrtP = BigInt('0x' + slotRes.slice(2, 66));
+    if (sqrtP <= 0n) throw new Error('V3 sqrtPriceX96 is zero');
+    // Float math is sufficient for a reference mid (not used for execution/quoting).
+    const sqrtPf = Number(sqrtP) / Math.pow(2, 96);
+    const priceRaw = sqrtPf * sqrtPf; // token1/token0 in raw units
+    if (!Number.isFinite(priceRaw) || priceRaw <= 0) throw new Error('V3 price math invalid');
+    let usdcPerWeth;
+    if (token0.toLowerCase() === USDC.toLowerCase() && token1.toLowerCase() === WETH.toLowerCase()) {
+      // token0=USDC(6), token1=WETH(18): raw = WETH_raw/USDC_raw => USDC per WETH = 10^12 / raw
+      usdcPerWeth = 1e12 / priceRaw;
+    } else if (token0.toLowerCase() === WETH.toLowerCase() && token1.toLowerCase() === USDC.toLowerCase()) {
+      // token0=WETH(18), token1=USDC(6): raw = USDC_raw/WETH_raw => USDC per WETH = raw / 10^12
+      usdcPerWeth = priceRaw / 1e12;
+    } else {
+      throw new Error('Unexpected V3 tokens: ' + token0 + ' / ' + token1);
+    }
+    if (!Number.isFinite(usdcPerWeth) || usdcPerWeth <= 0) throw new Error('V3 mid invalid');
+    return { pool, token0, token1, sqrtPriceX96: sqrtP, mid: usdcPerWeth };
+  }
+
+  async function quoteV2(router, amountIn, path, blockTag) {
+    const data = encodeGetAmountsOut(amountIn, path);
+    const res = await ethCall(router, data, blockTag);
+    const amounts = decodeAmounts(res);
+    if (amounts.length < 2) throw new Error('getAmountsOut returned too few amounts');
+    return amounts; // [amountIn, amountOut]
+  }
+
+  function amountOutCpmm(amountIn, reserveIn, reserveOut) {
+    // Uniswap V2 constant product with 0.30% fee (same as router)
+    const amountInWithFee = amountIn * 997n;
+    const numerator = amountInWithFee * reserveOut;
+    const denominator = reserveIn * 1000n + amountInWithFee;
+    return numerator / denominator;
+  }
+
+  async function getSwapCount(pair, fromBlock, toBlock) {
+    // eth_getLogs for Swap events (V2)
+    const logs = await rpcCall('eth_getLogs', [{
+      address: pair,
+      fromBlock: '0x' + fromBlock.toString(16),
+      toBlock: '0x' + toBlock.toString(16),
+      topics: [SWAP_TOPIC]
+    }], 20000);
+    if (!Array.isArray(logs)) throw new Error('eth_getLogs returned non-array');
+    return logs.length;
+  }
+
+  function routeLabel(direction) {
+    if (direction === 'UNI_TO_SUSHI') return 'Buy WETH on Uniswap V2 -> sell on SushiSwap V2';
+    return 'Buy WETH on SushiSwap V2 -> sell on Uniswap V2';
+  }
+
+  function computeRoute({ direction, amountUsdc, uni, sushi, v3, gasUsdc, quotes }) {
+    const amountIn = BigInt(Math.round(amountUsdc * 1e6));
+    const aavePremiumUsdc = amountUsdc * AAVE_PREMIUM;
+    const buyOnUni = direction === 'UNI_TO_SUSHI';
+    const buyPool = buyOnUni ? uni : sushi;
+    const sellPool = buyOnUni ? sushi : uni;
+    const buyName = buyOnUni ? 'Uniswap V2' : 'SushiSwap V2';
+    const sellName = buyOnUni ? 'SushiSwap V2' : 'Uniswap V2';
+
+    // leg 1: USDC -> WETH
+    const wethOut = quotes.leg1Out; // bigint wei
+    const usdcIn = Number(amountIn) / 1e6;
+    const wethOutN = Number(wethOut) / 1e18;
+    const execBuyPrice = usdcIn / wethOutN; // USDC per WETH actually paid
+    const midBuy = buyPool.mid;
+    const slippageBuyPct = ((execBuyPrice / midBuy) - 1) * 100;
+
+    // leg 2: WETH -> USDC
+    const usdcBack = quotes.leg2Out; // bigint USDC units
+    const usdcBackN = Number(usdcBack) / 1e6;
+    const execSellPrice = usdcBackN / wethOutN; // USDC per WETH actually received
+    const midSell = sellPool.mid;
+    const slippageSellPct = ((midSell / execSellPrice) - 1) * 100; // positive = worse for seller
+
+    const grossPnl = usdcBackN - usdcIn;
+    const netPnl = grossPnl - aavePremiumUsdc - gasUsdc;
+    const totalSlippagePct = ((usdcBackN / (wethOutN * sellPool.mid)) - 1) * -100; // rough overall
+
+    return {
+      direction, buyName, sellName, amountUsdc,
+      usdcIn, wethOutN, usdcBackN,
+      execBuyPrice, execSellPrice,
+      midBuy, midSell,
+      slippageBuyPct, slippageSellPct,
+      grossPnl, aavePremiumUsdc, gasUsdc, netPnl,
+      buyPair: buyPool.pair, sellPair: sellPool.pair
+    };
+  }
+
+  async function fetchSwapCounts(uniPair, sushiPair, blockNumber) {
+    const fromBlock = Math.max(0, blockNumber - LOG_WINDOW_BLOCKS);
+    const out = { fromBlock, toBlock: blockNumber, window: LOG_WINDOW_BLOCKS, uni: null, sushi: null, uniErr: null, sushiErr: null };
+    // query sequentially to be gentle to public RPC
+    try {
+      out.uni = await getSwapCount(uniPair, fromBlock, blockNumber);
+    } catch (e) {
+      out.uniErr = e && e.message ? e.message : String(e);
+    }
+    try {
+      out.sushi = await getSwapCount(sushiPair, fromBlock, blockNumber);
+    } catch (e) {
+      out.sushiErr = e && e.message ? e.message : String(e);
+    }
+    return out;
+  }
+
+  async function computeAllRoutes(sizeUsdc, uni, sushi, v3, gasUsdc, blockTag) {
+    const amountIn = BigInt(Math.round(sizeUsdc * 1e6));
+    // Quote both directions via router getAmountsOut (on-chain, at pinned block)
+    const [u1, s1] = await Promise.all([
+      quoteV2(UNI_ROUTER, amountIn, [USDC, WETH], blockTag),
+      quoteV2(SUSHI_ROUTER, amountIn, [USDC, WETH], blockTag)
+    ]);
+    const uniWethOut = u1[1];
+    const sushiWethOut = s1[1];
+
+    const [u2, s2] = await Promise.all([
+      quoteV2(SUSHI_ROUTER, uniWethOut, [WETH, USDC], blockTag), // sell uni-bought WETH on sushi
+      quoteV2(UNI_ROUTER, sushiWethOut, [WETH, USDC], blockTag)  // sell sushi-bought WETH on uni
+    ]);
+    const uniToSushiBack = u2[1];
+    const sushiToUniBack = s2[1];
+
+    const uniToSushi = computeRoute({
+      direction: 'UNI_TO_SUSHI', amountUsdc: sizeUsdc, uni, sushi, v3, gasUsdc,
+      quotes: { leg1Out: uniWethOut, leg2Out: uniToSushiBack }
+    });
+    const sushiToUni = computeRoute({
+      direction: 'SUSHI_TO_UNI', amountUsdc: sizeUsdc, uni, sushi, v3, gasUsdc,
+      quotes: { leg1Out: sushiWethOut, leg2Out: sushiToUniBack }
+    });
+    return { uniToSushi, sushiToUni };
+  }
+
+  function evaluateBadge(route, swapCounts, sizeUsdc, uni, sushi) {
+    // Rule: GREEN only when net(size) > 0 AND size <= 2% of the smaller pool's USDC reserve
+    // AND recent swaps >= threshold in the last N blocks per pool.
+    const smallerUsdcReserve = Math.min(uni.usdc, sushi.usdc);
+    const depthLimitUsdc = smallerUsdcReserve * 0.02;
+    const depthOk = sizeUsdc <= depthLimitUsdc;
+    const swapsKnown = (swapCounts.uni !== null) && (swapCounts.sushi !== null);
+    const swapsOk = swapsKnown && (swapCounts.uni >= SWAP_THRESHOLD) && (swapCounts.sushi >= SWAP_THRESHOLD);
+    const netOk = route.netPnl > 0;
+
+    const reasons = [];
+    if (!netOk) reasons.push('net <= 0 at this size');
+    if (!depthOk) reasons.push('size > 2% of smaller pool USDC reserve ($' + fmtNum(depthLimitUsdc, 2) + ')');
+    if (!swapsKnown) reasons.push('swap activity unknown (logs unavailable) -> green blocked');
+    else if (!swapsOk) reasons.push('recent swaps below threshold (' + swapCounts.uni + ' / ' + swapCounts.sushi + ' < ' + SWAP_THRESHOLD + ')');
+
+    const green = netOk && depthOk && swapsOk;
+    let label, cls, reason;
+    if (green) {
+      label = 'GREEN (passes all guards)';
+      cls = 'green';
+      reason = 'Net positive and depth/activity guards passed.';
+    } else if (!netOk) {
+      label = 'NO EDGE / TRAP';
+      cls = 'red';
+      reason = reasons.join('; ');
+    } else {
+      label = 'ILLUSORY / NOT EXECUTABLE';
+      cls = 'gray';
+      reason = reasons.join('; ');
+    }
+    return { green, label, cls, reason, depthLimitUsdc, smallerUsdcReserve, depthOk, swapsKnown, swapsOk, netOk };
+  }
+
+  function renderVenues(uni, sushi, v3) {
+    $('uniPair').textContent = 'pair: ' + uni.pair;
+    $('sushiPair').textContent = 'pair: ' + sushi.pair;
+    $('v3Pool').textContent = 'pool: ' + v3.pool + ' (fee 0.05%)';
+
+    $('uniMid').innerHTML = fmtNum(uni.mid, 2) + ' <small>USDC/WETH</small>';
+    $('sushiMid').innerHTML = fmtNum(sushi.mid, 2) + ' <small>USDC/WETH</small>';
+    $('v3Mid').innerHTML = fmtNum(v3.mid, 2) + ' <small>USDC/WETH</small>';
+
+    $('uniReserves').innerHTML = '<b>Reserves:</b> ' + fmtNum(uni.usdc, 2) + ' USDC + ' + fmtNum(uni.weth, 6) + ' WETH<br>'
+      + '<b>USD depth (approx):</b> ' + fmtUsd(uni.usdc + uni.weth * uni.mid, 2) + ' (USDC + WETH*mid)<br>'
+      + '<b>2% depth guard (USDC):</b> ' + fmtUsd(uni.usdc * 0.02, 2);
+
+    $('sushiReserves').innerHTML = '<b>Reserves:</b> ' + fmtNum(sushi.usdc, 2) + ' USDC + ' + fmtNum(sushi.weth, 6) + ' WETH<br>'
+      + '<b>USD depth (approx):</b> ' + fmtUsd(sushi.usdc + sushi.weth * sushi.mid, 2) + ' (USDC + WETH*mid)<br>'
+      + '<b>2% depth guard (USDC):</b> ' + fmtUsd(sushi.usdc * 0.02, 2);
+  }
+
+  function renderActivity(swapCounts) {
+    function line(name, pair, count, err) {
+      if (err) return '<b>' + name + ' swaps (last ' + LOG_WINDOW_BLOCKS + ' blocks):</b> <span class="warn">ACTIVITY UNKNOWN</span> (' + esc(err) + ')';
+      return '<b>' + name + ' swaps (last ' + LOG_WINDOW_BLOCKS + ' blocks):</b> ' + count + ' <span class="hint">(from block ' + swapCounts.fromBlock + ' to ' + swapCounts.toBlock + ')</span>';
+    }
+    $('uniActivity').innerHTML = line('Uni V2', null, swapCounts.uni, swapCounts.uniErr);
+    $('sushiActivity').innerHTML = line('Sushi V2', null, swapCounts.sushi, swapCounts.sushiErr);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>\"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function renderRoutes(routes, swapCounts, sizeUsdc, uni, sushi) {
+    const rows = [routes.uniToSushi, routes.sushiToUni];
+    $('routesBody').innerHTML = rows.map((r) => {
+      const badge = evaluateBadge(r, swapCounts, sizeUsdc, uni, sushi);
+      const netClass = r.netPnl > 0 ? 'good' : 'bad';
+      const grossClass = r.grossPnl > 0 ? 'good' : 'bad';
+      return '<tr>'
+        + '<td><b>' + esc(routeLabel(r.direction)) + '</b><div class="hint">buy @ ' + fmtNum(r.midBuy,2) + ' mid, sell @ ' + fmtNum(r.midSell,2) + ' mid</div></td>'
+        + '<td class="num">' + fmtNum(r.wethOutN, 8) + ' WETH<div class="hint">exec buy ' + fmtNum(r.execBuyPrice, 2) + ' USDC/WETH</div></td>'
+        + '<td class="num">' + fmtNum(r.usdcBackN, 2) + ' USDC<div class="hint">exec sell ' + fmtNum(r.execSellPrice, 2) + ' USDC/WETH</div></td>'
+        + '<td class="num bad">buy leg +' + fmtNum(r.slippageBuyPct, 4) + '%<div class="hint">sell leg +' + fmtNum(r.slippageSellPct, 4) + '% worse</div></td>'
+        + '<td class="num ' + grossClass + '">' + fmtSignedUsd(r.grossPnl) + '<div class="hint">before Aave premium + gas</div></td>'
+        + '<td class="num ' + netClass + '"><b>' + fmtSignedUsd(r.netPnl) + '</b><div class="hint">-' + fmtUsd(r.aavePremiumUsdc,2) + ' Aave (0.05%) -' + fmtUsd(r.gasUsdc,2) + ' gas</div></td>'
+        + '<td><span class="pill ' + badge.cls + '">' + esc(badge.label) + '</span><div class="hint" style="margin-top:6px">' + esc(badge.reason) + '</div></td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  function renderVerdict(routes, swapCounts, sizeUsdc, uni, sushi, gasUsdc) {
+    // Overall badge: based on the BEST route for the selected size
+    const r1 = routes.uniToSushi;
+    const r2 = routes.sushiToUni;
+    const b1 = evaluateBadge(r1, swapCounts, sizeUsdc, uni, sushi);
+    const b2 = evaluateBadge(r2, swapCounts, sizeUsdc, uni, sushi);
+    const best = r1.netPnl >= r2.netPnl ? { r: r1, b: b1 } : { r: r2, b: b2 };
+    const worse = best.r === r1 ? { r: r2, b: b2 } : { r: r1, b: b1 };
+
+    const pill = $('verdictPill');
+    const big = $('verdictBig');
+    const sub = $('verdictSub');
+
+    if (best.b.green) {
+      pill.className = 'pill green';
+      pill.textContent = 'GREEN';
+      big.className = 'big-verdict good';
+      big.textContent = 'Executable edge (all guards passed)';
+      sub.innerHTML = '<b>' + esc(routeLabel(best.r.direction)) + '</b> nets <b class="good">' + fmtSignedUsd(best.r.netPnl) + '</b> at ' + fmtUsd(sizeUsdc,0)
+        + ' after Aave 0.05% premium and gas (' + fmtUsd(gasUsdc,2) + ', ' + GAS_UNITS_DISPLAY + ' gas units). Depth and activity guards passed.';
+    } else {
+      // NO EDGE / ILLUSORY
+      const anyNetPositive = b1.netOk || b2.netOk;
+      pill.className = anyNetPositive ? 'pill gray' : 'pill red';
+      pill.textContent = anyNetPositive ? 'ILLUSORY / BLOCKED' : 'NO EDGE / TRAP';
+      big.className = anyNetPositive ? 'big-verdict warn' : 'big-verdict bad';
+      big.textContent = anyNetPositive ? 'Spread exists but guards block execution' : 'No profitable route at this size';
+      const spread = ((Math.max(uni.mid, sushi.mid) / Math.min(uni.mid, sushi.mid) - 1) * 100);
+      sub.innerHTML = 'Best direction at ' + fmtUsd(sizeUsdc,0) + ': <b>' + esc(routeLabel(best.r.direction)) + '</b> nets <b class="' + (best.r.netPnl>=0?'good':'bad') + '">'
+        + fmtSignedUsd(best.r.netPnl) + '</b>. '
+        + 'Raw mid spread is only ' + fmtNum(spread,4) + '% (Uni ' + fmtNum(uni.mid,2) + ' / Sushi ' + fmtNum(sushi.mid,2) + ' USDC per WETH). '
+        + 'Reason: ' + esc(best.b.reason) + '. <br><b>A spread alone is never a signal.</b>';
+    }
+
+    $('gasAssumption').textContent = GAS_UNITS_DISPLAY + ' gas units';
+    $('swapThresholdText').textContent = String(SWAP_THRESHOLD);
+    $('swapWindowText').textContent = String(LOG_WINDOW_BLOCKS);
+  }
+
+  async function findBreakEven(uni, sushi, v3, gasUsdc, blockTag) {
+    // Search candidate sizes to find largest with net > 0 for either direction.
+    // We test a coarse grid then refine. This is read-only (eth_call getAmountsOut).
+    const candidates = [1000, 2000, 5000, 7500, 10000, 15000, 20000, 25000, 50000, 75000, 100000, 150000, 200000];
+    let bestPositive = null;
+    let bestDir = null;
+    let firstNegative = null;
+    // limit RPC calls: evaluate sequentially but stop early once clearly negative? not safe; scan all small set.
+    for (const size of candidates) {
+      try {
+        const r = await computeAllRoutes(size, uni, sushi, v3, gasUsdc, blockTag);
+        const best = r.uniToSushi.netPnl >= r.sushiToUni.netPnl ? r.uniToSushi : r.sushiToUni;
+        if (best.netPnl > 0) { bestPositive = { size, route: best }; bestDir = best.direction; }
+        else if (bestPositive && !firstNegative) { firstNegative = size; }
+      } catch (e) {
+        return { error: e && e.message ? e.message : String(e) };
+      }
+    }
+    return { bestPositive, bestDir, candidatesChecked: candidates.length };
+  }
+
+  function renderBreakEven(result) {
+    const el = $('breakEvenNote');
+    if (!result) { el.innerHTML = '<b>Break-even / max size search:</b> unavailable.'; return; }
+    if (result.error) { el.innerHTML = '<b>Break-even / max size search:</b> <span class="warn">error</span> (' + esc(result.error) + ')'; return; }
+    if (!result.bestPositive) {
+      el.innerHTML = '<b>Break-even / max size search:</b> <span class="bad"><b>NO EDGE</b></span> at any tested size (tested $1k up to $200k). Even the smallest tested size is unprofitable after Aave premium + gas + price impact.';
+      return;
+    }
+    const bp = result.bestPositive;
+    el.innerHTML = '<b>Break-even / max size search:</b> largest profitable tested size is <b class="good">' + fmtUsd(bp.size,0) + '</b> via <b>' + esc(routeLabel(bp.route.direction)) + '</b> (net ' + fmtSignedUsd(bp.route.netPnl) + '). '
+      + 'Sizes above this were unprofitable in the tested grid. (Grid: $1k-$200k; read-only on-chain quotes.)';
+  }
+
+  function renderGas(gasPriceWei, gasUsdc, baseFee, priorityFee) {
+    const gwei = Number(gasPriceWei) / 1e9;
+    $('statGas').textContent = fmtNum(gwei, 3) + ' gwei';
+    $('statGasDetail').textContent = 'base ' + fmtNum(Number(baseFee)/1e9,3) + ' + priority ' + fmtNum(Number(priorityFee)/1e9,3) + ' gwei; '
+      + GAS_UNITS_DISPLAY + ' gas units = ' + fmtUsd(gasUsdc, 4);
+  }
+
+  async function fetchGas(blockTag, midUsdcPerWeth) {
+    // eth_feeHistory: last 5 blocks, 50th percentile priority
+    const fee = await rpcCall('eth_feeHistory', ['0x5', blockTag, [50]]);
+    const baseFees = fee.baseFeePerGas;
+    const rewards = fee.reward;
+    if (!Array.isArray(baseFees) || baseFees.length === 0) throw new Error('eth_feeHistory returned no base fees');
+    const baseFee = BigInt(baseFees[baseFees.length - 1]); // pending/base for next block in feeHistory semantics; pinned to blockTag context
+    const lastReward = Array.isArray(rewards) && rewards.length > 0 ? rewards[rewards.length - 1] : null;
+    const priority = Array.isArray(lastReward) && lastReward.length > 0 ? BigInt(lastReward[0]) : 0n;
+    const gasPriceWei = baseFee + priority;
+    const gasEth = Number(gasPriceWei * GAS_UNITS) / 1e18;
+    const gasUsdc = gasEth * midUsdcPerWeth;
+    if (!Number.isFinite(gasUsdc) || gasUsdc < 0) throw new Error('Gas conversion produced invalid number');
+    return { gasPriceWei, gasUsdc, baseFee, priority };
+  }
+
+  async function snapshot() {
+    if (inFlight) return;
+    inFlight = true;
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = 'Refreshing...';
+    try {
+      const rpcUrl = rpcInput.value.trim();
+      if (!rpcUrl) throw new Error('RPC URL is empty');
+
+      // 1) block number (pin to an explicit hex number to avoid "beyond head" on some RPCs)
+      const headHex = await rpcCall('eth_blockNumber', []);
+      let blockNumber = Number(BigInt(headHex));
+      let blockHex = '0x' + blockNumber.toString(16);
+
+      // 2) block timestamp (pinned). If RPC complains "beyond head", step back 1 block and retry once.
+      let block;
+      try {
+        block = await rpcCall('eth_getBlockByNumber', [blockHex, false]);
+      } catch (e) {
+        const msg = (e && e.message ? e.message : String(e)).toLowerCase();
+        if (msg.includes('beyond head') || msg.includes('unknown block')) {
+          blockNumber = blockNumber - 1;
+          blockHex = '0x' + blockNumber.toString(16);
+          block = await rpcCall('eth_getBlockByNumber', [blockHex, false]);
+        } else {
+          throw e;
+        }
+      }
+      if (!block || !block.timestamp) throw new Error('eth_getBlockByNumber returned no block');
+      const blockTs = Number(BigInt(block.timestamp));
+      const nowS = Math.floor(Date.now() / 1000);
+      const ageS = nowS - blockTs;
+
+      // Update snapshot header early
+      $('statBlock').textContent = blockNumber.toLocaleString('en-US');
+      $('statTs').textContent = new Date(blockTs * 1000).toISOString().replace('T',' ').replace('.000Z',' UTC');
+      $('statTsIso').textContent = 'unix ' + blockTs;
+      $('statBlockAge').textContent = 'age ' + ageS + 's' + (ageS > MAX_BLOCK_AGE_S ? ' (STALE > 60s)' : ' (fresh)');
+      $('statSource').textContent = rpcUrl;
+
+      // Fail closed on stale block
+      if (ageS > MAX_BLOCK_AGE_S) {
+        throw new Error('Block is stale: age ' + ageS + 's > ' + MAX_BLOCK_AGE_S + 's. Refusing to show stale prices.');
+      }
+
+      // 3) Derive pair addresses from factories (not hardcoded pairs)
+      const [uniPair, sushiPair, v3Pool] = await Promise.all([
+        getPair(UNI_FACTORY, USDC, WETH, blockHex),
+        getPair(SUSHI_FACTORY, USDC, WETH, blockHex),
+        getV3Pool(V3_FACTORY, USDC, WETH, V3_FEE, blockHex)
+      ]);
+
+      // 4) Read reserves/slot0 pinned to same block
+      const [uni, sushi, v3] = await Promise.all([
+        readV2Pair(uniPair, blockHex),
+        readV2Pair(sushiPair, blockHex),
+        readV3Mid(v3Pool, blockHex)
+      ]);
+
+      // Fail closed on zero reserves
+      if (!(uni.usdc > 0 && uni.weth > 0 && sushi.usdc > 0 && sushi.weth > 0)) {
+        throw new Error('Zero reserves detected. Refusing to quote.');
+      }
+
+      // 5) Gas (pinned to blockTag). Use Uni V2 mid for USD conversion (state assumption).
+      const gas = await fetchGas(blockHex, uni.mid);
+      renderGas(gas.gasPriceWei, gas.gasUsdc, gas.baseFee, gas.priority);
+
+      // 6) Swap activity (last N blocks) - if unavailable, mark unknown but do not fake.
+      const swapCounts = await fetchSwapCounts(uniPair, sushiPair, blockNumber);
+
+      // 7) Routes at selected size
+      const sizeUsdc = Number(sizeSel.value);
+      const routes = await computeAllRoutes(sizeUsdc, uni, sushi, v3, gas.gasUsdc, blockHex);
+
+      // 8) Break-even / max size search
+      // (do after main routes so primary view is ready; still read-only eth_call)
+      const breakEven = await findBreakEven(uni, sushi, v3, gas.gasUsdc, blockHex);
+
+      // Render
+      renderVenues(uni, sushi, v3);
+      renderActivity(swapCounts);
+      renderRoutes(routes, swapCounts, sizeUsdc, uni, sushi);
+      renderVerdict(routes, swapCounts, sizeUsdc, uni, sushi, gas.gasUsdc);
+      renderBreakEven(breakEven);
+
+      setFeedState(true, '');
+      $('statPoll').textContent = 'poll 12s / manual refresh; last ok ' + new Date().toLocaleTimeString('en-GB', { hour12: false });
+
+    } catch (e) {
+      const msg = (e && e.message) ? e.message : String(e);
+      setFeedState(false, msg);
+      // keep snapshot header fields that were already set? no — fail closed means no derived prices shown
+      $('statBlockAge').textContent = $('statBlockAge').textContent || '-';
+      clearDerived();
+      // keep the block/timestamp/source if we got them (they are facts), but clear derived trading data
+      // The block/timestamp may have been set before error; leave them as-is for diagnosis.
+      console.error('ArbScope snapshot error:', e);
+    } finally {
+      inFlight = false;
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = 'Refresh now';
+    }
+  }
+
+  function startPolling() {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(() => { snapshot(); }, POLL_MS);
+  }
+
+  // Wire controls
+  refreshBtn.addEventListener('click', () => { snapshot(); });
+  sizeSel.addEventListener('change', () => { snapshot(); });
+  rpcInput.addEventListener('change', () => { snapshot(); });
+
+  // Initial
+  $('gasAssumption').textContent = GAS_UNITS_DISPLAY + ' gas units';
+  $('swapThresholdText').textContent = String(SWAP_THRESHOLD);
+  $('swapWindowText').textContent = String(LOG_WINDOW_BLOCKS);
+  startPolling();
+  snapshot();
 })();
 </script>
 </body>
